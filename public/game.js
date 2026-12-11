@@ -104,17 +104,24 @@ function palaceArt(i){
   const sign=i<12?'<span class="palace-sign" style="--ax:'+((i%4)*100/3)+'%;--ay:'+(Math.floor(i/4)*50)+'%"></span>':'';
   return '<span class="palace-art'+(flip?' flip':'')+'" style="--kind:'+(kind*25)+'%"></span>'+sign;
 }
+// 地圖上的神殿本身就是按鈕
 function palaceGate(u,i){
-  const [x,y]=voyage.ascent[i];
-  const done=i<state.completed,locked=i>state.completed;
+  const [x,y,w]=mapLayouts[narrowMap.matches?'port':'land'][i];
+  const [kind,flip]=palaceLooks[i];
+  const done=i<state.completed,locked=i>state.completed,next=!done&&!locked;
   const label=u?.palace??'山頂神殿';
   const status=done?'已點亮':locked?'尚未解鎖':'可挑戰';
   const accessible=(u?label+'（'+u.name+'）':label)+'，'+status;
   const cue=transit?.from===i?' lighting':transit?.to===i?' approach':'';
-  return '<button type="button" class="palace-gate '+(done?'done':locked?'locked':'next')+cue+'" style="--gate-x:'+x+'%;--gate-y:'+y+'%;--accent:'+(u?.color||'#f0d197')+'" data-island="'+i+'" aria-label="'+accessible+'" '+(locked||page==='transit'?'disabled':'')+'>'+
-    '<span class="gate-temple'+(i===12?' summit':'')+'" aria-hidden="true">'+palaceArt(i)+braziers()+'</span><span class="gate-label">'+label+'</span></button>';
+  return '<button type="button" class="palace-gate shrine '+(done?'done':locked?'locked':'next')+cue+'" style="--gate-x:'+x+'%;--gate-y:'+y+'%;--gate-w:'+w+'%;--delay:-'+(i*.37).toFixed(2)+'s" data-island="'+i+'" aria-label="'+accessible+'" '+(locked||page==='transit'?'disabled':'')+'>'+
+    '<span class="shrine-body" aria-hidden="true">'+(next?'<i class="beam"></i><i class="ring"></i>':'')+(locked?'':'<i class="halo"></i>')+
+    '<span class="palace-art'+(flip?' flip':'')+'" style="--kind:'+(kind*25)+'%"></span>'+
+    (done?'<i class="flame left"></i><i class="flame right"></i>':'')+
+    (next?'<i class="spark s1"></i><i class="spark s2"></i><i class="spark s3"></i><i class="pointer"><b>'+(u?u.symbol+'\uFE0E':'★')+'</b></i>':'')+
+    '</span><span class="gate-label">'+label+'</span></button>';
 }
 function sanctuaryScene(moving){
+  useMapLayout();
   const path=stairPath(voyage.ascent);
   const last=state.completed+(moving?0:1);
   const open=stairPath(voyage.ascent.slice(0,last));

@@ -110,3 +110,17 @@ document.addEventListener('zodiac:rendered',()=>{
   stairWatcher.disconnect();
   document.querySelectorAll('.sanctuary').forEach(map=>{buildStairs(map);stairWatcher.observe(map);});
 });
+
+/* ── 地圖上的神殿位置 ──
+   每筆是 [左右 %, 神殿底部高度 %, 寬度 %]，順序是白羊宮到雙魚宮，最後是山頂神殿。
+   背景圖的岩石平台畫在同樣的位置，改座標要重畫背景。 */
+const mapLayouts={
+  land:[[10,94,15],[32.5,96,14.5],[56,93,14],[83,87,14],[68,69,12.5],[45,73,12.5],[20,70,12.5],[9,47,11],[31,49,11],[56,46,11],[84,48,11],[68,28,10.5],[38,27,17]],
+  port:[[17,96,26],[50,97.5,26],[82,93.5,26],[75,78,24],[45,80.5,24],[16,77,24],[22,61,23],[52,63,23],[82,59.5,23],[73,44,22],[41,45,22],[17,30,22],[62,24,38]]
+};
+/*layouts-end*/
+const narrowMap=window.matchMedia('(max-width:700px)');
+function useMapLayout(){
+  voyage.ascent=mapLayouts[narrowMap.matches?'port':'land'].map(([x,y])=>[x,y]);
+}
+narrowMap.addEventListener('change',()=>{if(page==='sanctuary')render();});
