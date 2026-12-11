@@ -1,9 +1,7 @@
 /* Music, courtyard wind and transition sounds are synthesized locally. */
 const voyageAudio=(()=>{
-  let context,bus,music,wind,gusts,interval,enabled=false,ducked=false,scene='home',beat=0;
+  let context,bus,music,wind,gusts,interval,enabled=false,ducked=false,scene='home',beat=0,score,nextTime=0;
   let cueTimers=[],reward;
-  const chords=[[45,52,57,60,64],[41,48,53,57,60],[48,55,60,64,67],[43,50,55,59,62]];
-  const pattern=[2,4,3,1,3,4,2,1];
   const hz=n=>440*2**((n-69)/12);
   function ramp(node,volume,speed=.18){node.gain.setTargetAtTime(volume,context.currentTime,speed);}
   function soundAt(pitch,at,length,volume,target,type='triangle',attack=.025,detune=0){
@@ -35,22 +33,20 @@ const voyageAudio=(()=>{
     gusts.connect(low).connect(wind);gusts.start();
     return true;
   }
+  // 每 0.1 秒把接下來的音符排好，節奏才穩
   function tick(){
-    const chord=chords[Math.floor(beat/8)%chords.length];
-    const at=context.currentTime+.02;
-    const pitch=chord[pattern[beat%8]];
-    soundAt(pitch,at,.96,.043,music);
-    soundAt(pitch+12,at,.36,.012,music,'sine',.013);
-    if(beat%8===0){
-      soundAt(chord[0],at,4.08,.017,music,'triangle',.74,-3);
-      soundAt(chord[2],at,4.08,.013,music,'triangle',.86,4);
+    if(!score)score=createEpicScore(context,music);
+    if(nextTime<context.currentTime)nextTime=context.currentTime+.06;
+    const calm=scene==='island'||scene==='gate'||scene==='journal'||scene==='notes'||scene==='guide';
+    while(nextTime<context.currentTime+.35){
+      score.play(beat++,nextTime,calm);
+      nextTime+=score.STEP;
     }
-    beat++;
   }
   function levels(){
     if(!context)return;
     ramp(bus,enabled&&!document.hidden?1:0,.06);
-    ramp(music,ducked?.24:1);
+    ramp(music,ducked?.18:1);
     ramp(wind,scene==='transit'?.34:scene==='sanctuary'||scene==='gate'?.19:0);
   }
   async function wake(){
@@ -60,7 +56,7 @@ const voyageAudio=(()=>{
       await context.resume();
       if(!enabled||document.hidden){levels();return;}
       levels();
-      if(!interval){tick();interval=setInterval(tick,510);}
+      if(!interval){tick();interval=setInterval(tick,100);}
     }catch{
       notice('這個瀏覽器目前無法播放背景聲音。');
     }
