@@ -31,7 +31,7 @@
   drawer.setAttribute('aria-label','選單');
   drawer.innerHTML='<div class="drawer-top"><h2>選單</h2><button type="button" data-close aria-label="關閉選單">✕</button></div>'+
     '<div class="drawer-group">'+link('report','學習報告')+link('teacher','老師後台')+link('guide','星空小提醒')+'</div>'+
-    '<h3>設定</h3><div class="drawer-group small">'+proxy('fontSetting')+proxy('audioSetting')+proxy('voiceSetting')+proxy('cloudSetting')+proxy('requestReset')+'</div>'+
+    '<h3>設定</h3><div class="drawer-group small">'+proxy('fontSetting')+proxy('audioSetting')+proxy('voiceSetting')+proxy('motionSetting')+proxy('cloudSetting')+proxy('requestReset')+'</div>'+
     '<h3>探索</h3><div class="drawer-group small">'+link('sanctuary','十二宮地圖')+link('sky','星空')+link('compass','星象羅盤')+link('journal','探索日誌')+'<button type="button" data-birthday="open">我的生日星座</button></div>';
   document.body.append(drawer);
 
@@ -49,9 +49,9 @@
     if(!button)return;
     const id=button.dataset.proxy;
     if(!id){drawer.close();return;}
-    // 字級和聲音按了留在選單裡看結果，其他會開視窗的先收起選單
+    // 字級、聲音、動態效果按了留在選單裡看結果，其他會開視窗的先收起選單
     e.stopPropagation();
-    const stay=id==='fontSetting'||id==='audioSetting';
+    const stay=id==='fontSetting'||id==='audioSetting'||id==='motionSetting';
     if(!stay)drawer.close();
     document.getElementById(id).click();
     if(stay)labels();

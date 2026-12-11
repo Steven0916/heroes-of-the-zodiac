@@ -9,7 +9,7 @@ document.addEventListener('click',e=>{
     const box=target.getBoundingClientRect();
     const bottom=innerHeight-(innerWidth<=700?80:10);
     if(box.bottom>bottom||box.top<0){
-      const calm=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const calm=calmMotion();
       window.scrollBy({top:box.bottom-bottom+16,behavior:calm?'auto':'smooth'});
     }
   });

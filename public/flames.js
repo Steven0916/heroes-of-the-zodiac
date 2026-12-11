@@ -25,7 +25,7 @@
   ];
   // 記住上次看到幾簇，新點燃的那幾簇才播放點火效果
   const SEEN='heroes-of-the-zodiac-flames';
-  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+  const reduced={get matches(){return calmMotion();}};
   const random=(min,max)=>min+Math.random()*(max-min);
 
   // 先畫好柔邊光點，每一格畫面只要貼圖，平板也跑得動

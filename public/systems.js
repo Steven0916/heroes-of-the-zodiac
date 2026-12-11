@@ -194,7 +194,7 @@ function compassView(){
     '<figure class="compass-wheel" aria-label="已收回 '+state.completed+' 道星光的羅盤">'+roundSky(state.completed,false)+'<figcaption class="actions">'+read('星象羅盤。已取得 '+state.completed+' 道星光、'+state.completed+' 枚徽章和 '+state.completed+' 件神話信物。')+'</figcaption></figure>'+
     '<div class="journal">'+islands.map(u=>{
       const done=u.i<state.completed;
-      return '<article class="panel '+(done?'':'locked')+'"><span class="windl" aria-hidden="true">'+symbol(u)+'</span><h3>'+u.palace+'</h3><p class="sub">'+u.name+'</p><p>'+(done?'<span class="eyegold">✦ 星光、徽章已入冊</span><br>'+u.token:'尚未收集')+'</p>'+(done?'<button class="btn" type="button" data-review="'+u.i+'">查看宮殿筆記</button>':'')+'</article>';
+      return '<article class="panel '+(done?'':'locked')+'">'+(done?'':sealed(u.i))+'<span class="windl" aria-hidden="true">'+symbol(u)+'</span><h3>'+u.palace+'</h3><p class="sub">'+u.name+'</p><p>'+(done?'<span class="eyegold">✦ 星光、徽章已入冊</span><br>'+u.token:'尚未收集')+'</p>'+(done?'<button class="btn" type="button" data-review="'+u.i+'">查看宮殿筆記</button>':'')+'</article>';
     }).join('')+'</div></section>';
 }
 function canReadIsland(i){

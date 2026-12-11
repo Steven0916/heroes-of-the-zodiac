@@ -119,7 +119,17 @@ const mapLayouts={
   port:[[17,96,26],[50,97.5,26],[82,93.5,26],[75,78,24],[45,80.5,24],[16,77,24],[22,61,23],[52,63,23],[82,59.5,23],[73,44,22],[41,45,22],[17,30,22],[62,24,38]]
 };
 /*layouts-end*/
-const narrowMap=window.matchMedia('(max-width:700px)');
+/* 減少動態效果：遊戲裡的開關，或裝置本身的設定 */
+const CALM_KEY='heroes-of-the-zodiac-calm';
+let calmChoice=null;
+try{calmChoice=localStorage.getItem(CALM_KEY);}catch{}
+const calmMotion=()=>calmChoice===null?window.matchMedia('(prefers-reduced-motion: reduce)').matches:calmChoice==='1';
+function setCalmMotion(on){
+  calmChoice=on?'1':'0';
+  try{localStorage.setItem(CALM_KEY,calmChoice);}catch{}
+}
+// 直向手機用直的地圖
+const narrowMap=window.matchMedia('(max-width:700px) and (orientation:portrait)');
 function useMapLayout(){
   voyage.ascent=mapLayouts[narrowMap.matches?'port':'land'].map(([x,y])=>[x,y]);
 }

@@ -117,6 +117,7 @@ function palaceGate(u,i){
     '<span class="shrine-body" aria-hidden="true">'+(next?'<i class="beam"></i><i class="ring"></i>':'')+(locked?'':'<i class="halo"></i>')+
     '<span class="palace-art'+(flip?' flip':'')+'" style="--kind:'+(kind*25)+'%"></span>'+
     (done?'<i class="flame left"></i><i class="flame right"></i>':'')+
+    (locked?(i<12?'<i class="shadow-sign" style="'+spriteAt(i)+'"></i>':'')+'<i class="padlock"></i>':'')+
     (next?'<i class="spark s1"></i><i class="spark s2"></i><i class="spark s3"></i><i class="pointer"><b>'+(u?u.symbol+'\uFE0E':'★')+'</b></i>':'')+
     '</span><span class="gate-label">'+label+'</span></button>';
 }
@@ -141,6 +142,9 @@ function sanctuaryView(moving=false){
   return '<section class="wrap scene moon-sanctuary">'+heading(moving?'沿階而上':'月夜聖域',moving?'前往'+destination:'黃道十二宮',subtitle)+sanctuaryScene(moving)+
     '<div class="sanctuary-controls"><p class="legend"><strong>暖金</strong> 已通關　<strong>月白</strong> 可挑戰　<strong>灰色</strong> 未解鎖</p><div class="actions" style="margin:0">'+(moving?button('skipClimb','直接抵達','gold'):state.ready?button('resume',next?'挑戰'+destination:'登上山頂神殿','gold'):button('begin','從序章開始','gold'))+'</div></div></section>';
 }
+// 角色圖在 4×3 圖庫裡的位置
+const spriteAt=i=>'--ax:'+((i%4)*100/3)+'%;--ay:'+(Math.floor(i/4)*50)+'%';
+const sealed=i=>'<span class="sealed" style="'+spriteAt(i)+'" role="img" aria-label="尚未解鎖"></span>';
 function portrait(u){
   return '<div class="portrait" style="--ax:'+((u.i%4)*100/3)+'%;--ay:'+(Math.floor(u.i/4)*50)+'%"></div>';
 }
@@ -206,7 +210,7 @@ function islandBody(u){
   if(chapter.stage===0)return '<div class="island-grid moon-chamber" style="--palace-tone:'+u.color+'"><section class="panel gate-welcome">'+palaceRelief(u)+'<p class="eyebrow">'+u.stone+'</p><h2 class="arrival-note">抵達'+u.palace+'</h2><p class="sub">'+u.speaker+'在宮門等候。</p><div class="actions">'+button('meet','聽守宮使者說故事','gold')+'</div></section><aside class="panel"><div class="guide-owl">'+owl()+'<div><h3>守宮線索</h3><p>'+u.watch+'</p></div></div><p class="sub">神話場景 · '+u.port+'</p><div class="actions">'+read('守宮線索。'+u.watch)+'</div></aside></div>';
   if(chapter.stage===1){
     const line=u.dialogue[chapter.line];
-    return '<div class="island-grid"><section class="panel"><p class="eyebrow">神話傳說 · 兒童改寫</p><h2 tabindex="-1">'+u.speaker+'</h2><div class="line-dialogue"><p>第 '+(chapter.line+1)+' / '+u.dialogue.length+' 句</p><blockquote tabindex="-1">'+line+'</blockquote></div><div class="actions">'+(chapter.line?button('prevLine','上一句','quiet'):'')+(chapter.line===u.dialogue.length-1?button('learn','前往夜空','gold'):button('nextLine','下一句','gold'))+read(line)+readAll(u)+'</div><p class="sub story-note">'+u.takeaway+'</p></section><aside class="panel">'+palaceRelief(u)+'<p class="sub">'+u.relief+'</p></aside></div>';
+    return '<div class="island-grid"><section class="panel talk-panel"><p class="eyebrow">神話傳說 · 兒童改寫</p><h2 tabindex="-1">'+u.speaker+'</h2><div class="line-dialogue"><p>第 '+(chapter.line+1)+' / '+u.dialogue.length+' 句</p><blockquote tabindex="-1">'+line+'</blockquote></div><div class="actions">'+(chapter.line?button('prevLine','上一句','quiet'):'')+(chapter.line===u.dialogue.length-1?button('learn','前往夜空','gold'):button('nextLine','下一句','gold'))+read(line)+readAll(u)+'</div><p class="sub story-note">'+u.takeaway+'</p></section><aside class="panel">'+palaceRelief(u)+'<p class="sub">'+u.relief+'</p></aside></div>';
   }
   if(chapter.stage===2)return '<div class="island-grid"><section class="panel"><p class="eyebrow">天文事實</p><h2 tabindex="-1">'+u.name+'的夜空</h2>'+starBoard(u)+'<p class="sub">'+u.watch+' 星圖依實際星星方向繪製，星點距離未按比例。</p>'+starFacts(u)+'<div class="actions">'+button('puzzles','前往星圖謎題','gold')+read(u.clue+'。'+u.position+'。代表亮星是'+u.star+'。最佳觀測時節是'+u.season+'。')+'</div></section><aside class="panel"><p class="eyebrow">神話傳說 · 兒童改寫</p><h2>'+u.speaker+'</h2>'+art(u)+'<p class="sub">'+u.dialogue[0]+'</p><p class="sub">'+u.takeaway+'</p><div class="actions">'+readAll(u)+'</div></aside></div>';
   if(chapter.stage===3)return '<div class="island-grid">'+puzzlePanel(u,chapter,islandHint)+'<aside class="panel"><div class="guide-owl">'+owl()+'<div><h3>雅典娜的貓頭鷹</h3><p class="sub">答錯還能再試。先看方向，需要時再縮小答案範圍。</p></div></div><p class="guard-note">'+u.watch+'</p><p class="sub">一次答對獲 3 星。一次失誤或看方向提示獲 2 星。多次失誤或需要範圍提示，仍可獲 1 星。重玩會保留最高評價。</p>'+islandRatings(u)+'</aside></div>';
@@ -225,7 +229,7 @@ function journal(){
     '<div class="journal">'+islands.map(u=>{
       const done=u.i<state.completed;
       const visited=canReadIsland(u.i);
-      return '<article class="panel '+(visited?'':'locked')+'"><span class="seal" aria-hidden="true">'+symbol(u)+'</span><h3>'+u.palace+'</h3><p class="sub">'+u.name+'</p>'+
+      return '<article class="panel '+(visited?'':'locked')+'">'+(visited?'<span class="seal" aria-hidden="true">'+symbol(u)+'</span>':sealed(u.i))+'<h3>'+u.palace+'</h3><p class="sub">'+u.name+'</p>'+
         (visited?'<div class="journal-actions"><button class="btn" type="button" data-review="'+u.i+'">閱讀宮殿筆記</button>'+(done?'<button class="btn gold" type="button" data-practice="'+u.i+'">重玩三關</button>':'')+'</div>':'<p class="sub">到訪後可閱讀筆記</p>')+
         (visited?islandRatings(u):'')+'</article>';
     }).join('')+'</div><p class="sub">'+(storage?'挑戰進度與評價保存在目前使用的瀏覽器。':'目前無法在這個瀏覽器儲存進度。')+'</p></section>';
@@ -375,7 +379,7 @@ function claim(){
   save();
   announce('已獲得'+islands[current].name+'徽章及'+islands[current].token+'，已點燃 '+state.completed+' / 12 道星火。');
   transit={from:current,to:state.completed};
-  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduced=calmMotion();
   show('transit');voyageAudio.ascend(reduced);
   climbTimer=setTimeout(finishTravel,reduced?600:3220);
 }
