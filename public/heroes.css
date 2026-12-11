@@ -15,3 +15,5 @@
 #voiceDialog label{display:block;margin:.75rem 0}
 #voiceDialog select{display:block;width:100%;margin-top:.25rem;padding:.6rem;font:inherit;border:1px solid var(--edge);border-radius:8px;background:var(--shell);color:var(--ink)}
 .voice-note{font-size:.88rem;color:#e3d3b0;margin-bottom:.75rem}
+.voice-gender{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:.5rem 0}
+.voice-gender [aria-pressed=true]{background:linear-gradient(#ffe1a0,#d9a850);color:#241a0a;border-color:#ffe1a0}

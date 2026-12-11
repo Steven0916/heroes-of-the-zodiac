@@ -1,7 +1,7 @@
 /* 朗讀：自動挑裝置上最自然的中文語音，可在頁尾「朗讀設定」更換聲音和語速。 */
 const narrator=(()=>{
   const KEY='heroes-of-the-zodiac-voice';
-  let prefs={name:'',rate:1};
+  let prefs={name:'',rate:1,gender:'female'};
   try{prefs={...prefs,...JSON.parse(localStorage.getItem(KEY))};}catch{}
   const synth=window.speechSynthesis;
 
@@ -16,7 +16,12 @@ const narrator=(()=>{
     return n;
   }
   const voices=()=>(synth?.getVoices()||[]).filter(v=>/^(zh|cmn)/i.test(v.lang)).sort((a,b)=>score(b)-score(a));
-  const chosen=()=>{const list=voices();return list.find(v=>v.name===prefs.name)||list[0]||null;};
+  // 瀏覽器不提供性別資訊，用常見的男聲名稱判斷
+  const isMale=v=>/yunjhe|雲哲|云哲|zhiwei|yunxi|云希|yunjian|云健|yunyang|云扬|yunxia|云夏|wanlung|雲龍|kangkang|danny|\bmale\b|男/i.test(v?.name||'');
+  const bestFor=gender=>voices().find(v=>isMale(v)===(gender==='male'));
+  const chosen=()=>{const list=voices();return list.find(v=>v.name===prefs.name)||bestFor(prefs.gender)||list[0]||null;};
+  // 裝置沒有男聲時，把聲音壓低來模擬
+  const pitchFor=voice=>prefs.gender==='male'&&!isMale(voice)?.65:/natural|neural|online|google/i.test(voice?.name||'')?1:1.06;
 
   // 一句一句念：停頓自然，長文章也不會念到一半中斷
   const sentences=text=>(text.match(/[^。！？!?\n]+[。！？!?」』]*/g)||[text]).map(s=>s.trim()).filter(Boolean);
@@ -32,7 +37,7 @@ const narrator=(()=>{
       if(voice)u.voice=voice;
       u.lang=voice?.lang||'zh-TW';
       u.rate=prefs.rate*.95;
-      u.pitch=/natural|neural|online|google/i.test(voice?.name||'')?1:1.06;
+      u.pitch=pitchFor(voice);
       u.onstart=()=>{if(turn===current)voyageAudio.duck(true);};
       u.onend=()=>{if(turn===current&&i===parts.length-1)voyageAudio.duck(false);};
       u.onerror=e=>{
@@ -48,7 +53,7 @@ const narrator=(()=>{
   const dialog=document.createElement('dialog');
   dialog.id='voiceDialog';
   dialog.setAttribute('aria-labelledby','voiceTitle');
-  dialog.innerHTML='<h2 id="voiceTitle">朗讀設定</h2><label>聲音<select data-id="voice"></select></label>'+
+  dialog.innerHTML='<h2 id="voiceTitle">朗讀設定</h2><div class="voice-gender" role="group" aria-label="選擇男聲或女聲"><button type="button" class="btn" data-gender="female">女聲</button><button type="button" class="btn" data-gender="male">男聲</button></div><label>聲音<select data-id="voice"></select></label>'+
     '<label>語速<select data-id="rate"><option value="0.8">慢一點</option><option value="1">一般</option><option value="1.2">快一點</option></select></label>'+
     '<p class="voice-note"></p><div class="actions"><button type="button" class="btn gold" data-id="test">試聽</button><button type="button" class="btn quiet" data-id="close">完成</button></div>';
   document.body.append(dialog);
@@ -58,14 +63,26 @@ const narrator=(()=>{
     $('voice').replaceChildren(...(list.length?list.map((v,i)=>new Option(v.name.replace(/^Microsoft /,'')+(i===0?'（推薦）':''),v.name)):[new Option('裝置預設聲音','')]));
     $('voice').value=chosen()?.name||'';
     $('rate').value=String(prefs.rate);
-    dialog.querySelector('.voice-note').textContent=list.length?'可選的聲音依裝置而不同。用 Microsoft Edge 通常有最自然的中文語音。':'這個裝置找不到中文語音，可到系統設定安裝，或改用 Microsoft Edge。';
+    dialog.querySelectorAll('[data-gender]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.gender===prefs.gender)));
+    dialog.querySelector('.voice-note').textContent=prefs.gender==='male'&&!isMale(chosen())?'這個裝置沒有中文男聲，目前用壓低音調的方式模擬。改用 Microsoft Edge 可以聽到真正的男聲。':
+      list.length?'可選的聲音依裝置而不同。用 Microsoft Edge 通常有最自然的中文語音。':'這個裝置找不到中文語音，可到系統設定安裝，或改用 Microsoft Edge。';
   }
-  const remember=()=>{
-    prefs={name:$('voice').value,rate:Number($('rate').value)};
-    try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch{}
+  const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch{}};
+  $('rate').onchange=()=>{prefs.rate=Number($('rate').value);store();};
+  $('voice').onchange=()=>{
+    prefs.name=$('voice').value;
+    const picked=voices().find(v=>v.name===prefs.name);
+    if(picked)prefs.gender=isMale(picked)?'male':'female';
+    store();fill();
   };
-  $('voice').onchange=$('rate').onchange=remember;
-  $('test').onclick=()=>{remember();speak('你好，我是雅典娜的貓頭鷹。我們一起尋回十二道星光吧！');};
+  const sample=()=>speak('你好，我是雅典娜的貓頭鷹。我們一起尋回十二道星光吧！');
+  $('test').onclick=sample;
+  // 按男聲／女聲：換成那個性別最好的聲音並試聽
+  dialog.querySelectorAll('[data-gender]').forEach(b=>b.onclick=()=>{
+    prefs.gender=b.dataset.gender;
+    prefs.name=bestFor(prefs.gender)?.name||'';
+    store();fill();sample();
+  });
   $('close').onclick=()=>{stop();dialog.close();};
   synth?.addEventListener?.('voiceschanged',()=>{if(dialog.open)fill();});
 
