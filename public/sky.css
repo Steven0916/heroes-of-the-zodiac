@@ -68,3 +68,16 @@
 #skyRoot .head{margin-bottom:6px}
 #skyRoot .head h1{font-size:clamp(1.6rem,4vw,2.4rem);margin-block:0}
 #skyRoot>.actions{margin-block:6px 10px}
+
+/* ── 轉動星盤與季節 ── */
+.sky-dome{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.sky-dome:active{cursor:grabbing}
+.sky [data-season][aria-pressed=true]{background:linear-gradient(#ffe1a0,#d9a850);color:#241a0a;border-color:#ffe1a0}
+.dome-tools{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.dome-facing{margin:6px 0;text-align:center;font-weight:800;color:#ffe29a}
+.sky-dome .asterism{fill:#7fe0ff1f;stroke:#7fe0ff;stroke-width:1.8;stroke-dasharray:7 4;stroke-linejoin:round}
+.sky-dome .asterism-name{fill:#a8ecff;font-size:13px;font-weight:900}
+.season-card{padding:12px 14px;margin-bottom:10px;border:1px solid #7fe0ff;border-radius:12px;background:#123a5544}
+.season-card h2{margin:0 0 6px;font-size:1.25rem;color:#a8ecff}
+.season-card p{margin:0}
+@media(max-width:700px){.sky-hours .btn{padding-inline:10px;min-height:42px;font-size:.88rem}.sky-hours b{width:100%}}
