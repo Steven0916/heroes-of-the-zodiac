@@ -3,12 +3,22 @@
 .sky-tabs [aria-pressed=true],.sky-hours [aria-pressed=true]{background:linear-gradient(#ffe1a0,#d9a850);color:#241a0a;border-color:#ffe1a0}
 .sky-hours b{margin-right:6px;font-size:1.1rem;color:#ffe3a3}
 .sky-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
-.sky-dome{display:block;width:100%;max-width:480px;margin:0 auto 8px}
-.dome-bg{fill:#0a1530;stroke:#d9b373;stroke-width:3}
-.dome-ring{fill:none;stroke:#8fa4c8;stroke-width:1;stroke-dasharray:3 6;opacity:.4}
-.dome-dir{fill:#ffe3a3;font-size:19px;font-weight:800}
-.dome-note{fill:#8fa4c8;font-size:13px}
-.dome-sign text{fill:#fff3d6;font-size:14px;font-weight:700;paint-order:stroke;stroke:#0a1530;stroke-width:4px}
+.sky-dome{display:block;width:100%;max-width:600px;margin:0 auto 6px}
+.dome-bg{fill:url(#domeSky);stroke:#d9b373;stroke-width:3}
+.dome-ring{fill:none;stroke:#8fa4c8;stroke-width:.8;stroke-dasharray:3 6;opacity:.3}
+.dome-zenith{stroke:#8fa4c8;stroke-width:1}
+.dome-dir{fill:#ffe3a3;font-size:15px;font-weight:800;paint-order:stroke;stroke:#101c36;stroke-width:5px}
+.sky-dome .con{fill:none;stroke:#7f97c4;stroke-width:.7;opacity:.5}
+.sky-dome .con.zodiac{stroke:#f3c667;stroke-width:1.5;opacity:.95}
+.sky-dome text{paint-order:stroke;stroke:#08112a;stroke-width:3px;stroke-linejoin:round}
+.con-name{fill:#9fb3da;font-size:9px}
+.zodiac-name{fill:#ffdf91;font-size:12.5px;font-weight:800}
+.star-name{fill:#fff;font-size:8.5px}
+.moon-dark{fill:#3a4258}
+.moon-lit{fill:#fff3c4;filter:drop-shadow(0 0 5px #ffe28a)}
+.moon-note{text-align:center;margin:0 0 6px}
+.moon-note b{color:#ffe29a}
+.sky-day{margin:0 0 10px;padding:8px 12px;border-radius:10px;background:#2c5b8f55;border:1px solid #6fa8dc}
 .sky line.on{stroke:#f3cd7e;stroke-width:1.6}
 .sky line.off{stroke:#7284a6;stroke-width:1;stroke-dasharray:2 4;opacity:.5}
 .sky circle.on{fill:#fff4cf;filter:drop-shadow(0 0 3px #ffc95e)}
