@@ -116,10 +116,11 @@ function chartLines(u,visible){
     return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="#dfb87a" stroke-width="2" vector-effect="non-scaling-stroke"/>';
   }).join('');
 }
-// 越亮的星（視星等越小）畫得越大
+// 越亮的星（視星等越小）畫得越大、越暖、光暈越強；暗星偏冷白
 function starGlyph(u,i){
-  const size=Math.max(.65,Math.min(1.35,1.45-(u.mags[i]-.8)*.19));
-  return '<span class="glyph" style="scale:'+size.toFixed(2)+'">✦</span>';
+  const light=Math.max(0,Math.min(1,(4.8-u.mags[i])/3.8));
+  const [star,halo,far]=light>.6?['#ffedbd','#ffd477cc','#e8a84a55']:light>.35?['#f2efe6','#e6e9ffaa','#8fa8ff33']:['#cbd8ff','#9db4ff77','#6f88e022'];
+  return '<span class="glyph'+(light>.68?' major':'')+'" style="--d:'+(5+light*11).toFixed(1)+'px;--star:'+star+';--halo:'+halo+';--halo-far:'+far+';--beat:'+(1.7+(i*.43)%1.6).toFixed(2)+'s;--wait:-'+((i*.71)%2).toFixed(2)+'s"></span>';
 }
 function chartDots(u,visible=()=>true,numbered=false){
   return u.points.map(([x,y],i)=>visible(i)?'<span class="point" aria-hidden="true" style="left:'+x+'%;top:'+y+'%">'+starGlyph(u,i)+(numbered?'<small>'+(i+1)+'</small>':'')+'</span>':'').join('');

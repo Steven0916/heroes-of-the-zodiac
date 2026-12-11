@@ -110,9 +110,6 @@ document.addEventListener('click',e=>{
 // 每次換頁後，把按鈕、卡片和地圖標記放上去
 function decorate(){
   const main=document.querySelector('#main');
-  const home=main.querySelector('.hero-body .actions');
-  if(home&&!home.querySelector('[data-birthday]'))
-    home.insertAdjacentHTML('beforeend','<button type="button" class="btn quiet" data-birthday="open">★ '+(mine===null?'我的生日星座':'我是'+islands[mine].name)+'</button>');
   main.querySelectorAll('.birth-banner').forEach(n=>n.remove());
   main.querySelectorAll('.palace-gate').forEach(g=>g.classList.toggle('my-sign',Number(g.dataset.island)===mine));
   const back=main.querySelector('.page-back');
@@ -126,7 +123,6 @@ function decorate(){
     content.insertAdjacentHTML('beforebegin','<button type="button" class="birth-banner" data-birthday="open"><b>★ 這是你的守護宮</b><span>'+(state.completed>mine?'稱號「'+GUARDIANS[mine][0]+'」已覺醒':'通過這一宮，覺醒專屬稱號')+'</span><em>查看 ›</em></button>');
 }
 function render(){
-  document.querySelectorAll('#main .hero-body [data-birthday]').forEach(n=>n.remove());
   decorate();
 }
 document.addEventListener('zodiac:rendered',decorate);

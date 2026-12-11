@@ -80,8 +80,8 @@ function updateChapter(){
   if(!replay){state.draft=chapter;save();}
 }
 function homeView(){
-  const action=state.ready?button('resume','✦ 繼續挑戰','gold'):button('begin','✦ 展開冒險','gold');
-  return '<section class="mast"><div class="wrap hero"><div class="hero-body"><p class="eyebrow">月夜聖域 · 十二宮試煉</p><h1 tabindex="-1">英雄<span>星座冒險</span></h1><p class="lead">風暴打碎了宙斯的星空地圖。跟隨雅典娜的貓頭鷹使者，循月光沿石階登宮，尋回星光，讓十二道星火一一亮起。</p><div class="actions">'+action+navButton('sanctuary','查看十二宮','quiet')+'</div><p class="hero-note">'+(state.ready?escapeHtml(name())+'，已尋回 '+state.completed+' / 12 道星光。':'適合國小 3～6 年級 · 可使用觸控或鍵盤操作')+'</p></div><figure class="temple-frame" role="img" aria-label="雷雲籠罩的古希臘星空神殿，星象盤仍泛著藍光"><figcaption>奧林帕斯山 · 風暴之夜</figcaption></figure></div></section>'+
+  const action=button(state.ready?'resume':'begin','開始冒險','gold');
+  return '<section class="mast"><div class="wrap hero"><div class="hero-body"><p class="eyebrow">月夜聖域 · 十二宮試煉</p><h1 tabindex="-1">英雄<span>星座冒險</span></h1><p class="lead">風暴打碎了星空地圖。<br>登上十二宮，把星光找回來。</p><div class="actions">'+action+'</div><p class="hero-note">'+(state.ready?escapeHtml(name())+'，已尋回 '+state.completed+' / 12 道星光。':'適合國小 3～6 年級 · 可使用觸控或鍵盤操作')+'</p></div><figure class="temple-frame" role="img" aria-label="雷雲籠罩的古希臘星空神殿，星象盤仍泛著藍光"><figcaption>奧林帕斯山 · 風暴之夜</figcaption></figure></div></section>'+
     '<div class="wrap home-strip"><article><em aria-hidden="true">⌖</em><div><b>登上十二座宮殿</b><span>依傳統黃道順序逐宮解謎。</span></div></article><article><em aria-hidden="true">✧</em><div><b>讀懂星圖</b><span>聽神話、連星星、辨認亮星。</span></div></article><article><em aria-hidden="true">❖</em><div><b>重建整片夜空</b><span>將星光送回奧林帕斯山。</span></div></article></div>';
 }
 function avatar(n){
@@ -181,17 +181,17 @@ function reliefReveal(u){
   const stars=u.points.map(([x,y],i)=>'<span class="point light-star'+(i===u.bright?' bright':'')+'" style="left:'+x+'%;top:'+y+'%;--at:'+plan.lit[i].toFixed(2)+'s" aria-hidden="true">'+starGlyph(u,i)+(i===u.bright?'<i style="animation-delay:'+plan.end.toFixed(2)+'s">'+u.star+'</i>':'')+'</span>').join('');
   return '<figure class="relief-reveal" style="--palace-tone:'+u.color+'">'+
     '<div class="night-board reveal-board" role="img" aria-label="'+u.name+'星圖與神話浮雕。點亮的代表星為'+u.star+'。">'+
-    spaceDots()+'<div class="reveal-relief" aria-hidden="true">'+portrait(u)+'</div>'+
+    spaceDots()+'<div class="reveal-relief" style="--done:'+plan.end.toFixed(2)+'s" aria-hidden="true"><div class="pottery">'+portrait(u)+'</div></div>'+
     '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+lines+'</svg>'+stars+'</div>'+
     '<div class="actions">'+button('replayStars','再看一次點亮','quiet')+'</div>'+
     '<figcaption><strong>'+u.relief+'與'+u.name+'星圖</strong><span>'+u.watch+' 浮雕是神話想像，星星位置依實際天空繪製。</span></figcaption></figure>';
 }
 function spaceDots(){
-  return Array.from({length:25},(_,i)=>'<span class="scatter" aria-hidden="true" style="left:'+((i*37+7)%96)+'%;top:'+((i*53+13)%92)+'%;font-size:'+(i%5===0?'.8rem':'.56rem')+'">'+(i%5===0?'✧':'·')+'</span>').join('');
+  return '<span class="sky-layers" aria-hidden="true"><i class="far"></i><i class="mid"></i><i class="near"></i></span>';
 }
 function starBoard(u){
   const [x,y]=u.points[u.bright];
-  return '<div class="night-board" aria-label="'+u.name+'的星圖，代表亮星是'+u.star+'">'+spaceDots()+'<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+chartLines(u,()=>true)+'</svg>'+chartDots(u,i=>i!==u.bright)+'<span class="point bright" style="left:'+x+'%;top:'+y+'%" aria-hidden="true">✦<i>'+u.star+'</i></span></div>';
+  return '<div class="night-board" aria-label="'+u.name+'的星圖，代表亮星是'+u.star+'">'+spaceDots()+'<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+chartLines(u,()=>true)+'</svg>'+chartDots(u,i=>i!==u.bright)+'<span class="point bright" style="left:'+x+'%;top:'+y+'%" aria-hidden="true">'+starGlyph(u,u.bright)+'<i>'+u.star+'</i></span></div>';
 }
 function starFacts(u){
   return '<dl class="learn-facts"><div><dt>最佳觀測時節</dt><dd>'+u.season+'，以臺灣附近的晚間觀測為例。</dd></div><div><dt>天空中的位置</dt><dd>'+u.position+'</dd></div><div><dt>代表亮星</dt><dd>'+u.star+'（<span lang="en">'+u.starLatin+'</span>）</dd></div></dl>';
