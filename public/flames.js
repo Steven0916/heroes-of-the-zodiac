@@ -1,5 +1,5 @@
-/* 首頁「奧林帕斯山 · 風暴之夜」神殿時鐘上的藍色火焰動畫。
-   在背景圖上疊一層畫布，用粒子模擬火舌。系統設定「減少動態效果」時不播放。 */
+/* 首頁「奧林帕斯山 · 風暴之夜」的動畫：神殿時鐘的藍色火焰、兩側不定時的閃電。
+   在背景圖上疊一層畫布，用粒子模擬火舌，沿著圖上的閃電描出亮光。系統設定「減少動態效果」時不播放。 */
 (()=>{
   // 以下座標都是 temple.webp（768×1024）上的像素位置
   const IMAGE={w:768,h:1024};
@@ -7,6 +7,20 @@
   const FLAMES=[
     [388,317],[427,317],[465,338],[492,377],[503,422],[494,462],
     [468,488],[429,494],[388,474],[357,433],[346,383],[357,340]
+  ];
+  // 左右兩道閃電：每組第一條是主幹，其餘是分岔
+  const BOLTS=[
+    [
+      [[115,506],[106,520],[106,530],[111,541],[105,553],[98,561],[99,574],[105,586],[106,594],[103,603],[104,606],[96,618],[96,623]],
+      [[106,524],[100,525],[83,533],[66,546],[61,555]],
+      [[98,564],[83,576],[70,584]],
+      [[111,541],[121,546],[123,558],[128,570]]
+    ],
+    [
+      [[632,489],[628,500],[634,513],[635,526],[626,538],[625,550],[618,563],[619,571],[628,585],[624,600],[624,611],[627,616]],
+      [[635,525],[644,533],[645,543],[651,553],[660,568]],
+      [[629,507],[618,510],[603,514],[598,523],[584,531]]
+    ]
   ];
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
   const random=(min,max)=>min+Math.random()*(max-min);
@@ -25,6 +39,27 @@
   const tip=sprite([[0,'rgba(110,110,255,.65)'],[.55,'rgba(70,50,220,.25)'],[1,'rgba(50,30,180,0)']]);
   const halo=sprite([[0,'rgba(80,175,255,.55)'],[.4,'rgba(40,120,255,.2)'],[1,'rgba(20,80,255,0)']]);
 
+  const sky=sprite([[0,'rgba(225,235,255,.85)'],[.4,'rgba(160,190,255,.35)'],[1,'rgba(120,150,255,0)']]);
+
+  // 一次落雷最多閃兩下，間隔至少 3 秒，避免刺眼
+  function newStrike(now,previous){
+    // 多半左右輪流，偶爾同一側再打一次
+    const side=previous&&Math.random()<.75?1-previous.side:Math.floor(random(0,2));
+    return {
+      side,
+      at:now+(previous?random(3,8):random(.8,2)),
+      second:Math.random()<.7?random(.34,.45):0,
+      power:random(.75,1),
+      // 每次抖動一點，看起來不會每道都一樣
+      paths:BOLTS[side].map(path=>path.map(([x,y],i)=>i?[x+random(-1.3,1.3),y+random(-1,1)]:[x,y]))
+    };
+  }
+  // 亮度：瞬間亮起再快速暗下
+  function brightness(s,age){
+    const pulse=(begin,peak)=>age<begin?0:peak*Math.exp(-(age-begin)*8.5);
+    return s.power*Math.min(1,pulse(0,1)+(s.second?pulse(s.second,.75):0));
+  }
+
   function start(figure){
     if(figure.querySelector('.flame-canvas'))return;
     const canvas=document.createElement('canvas');
@@ -34,6 +69,7 @@
     const g=canvas.getContext('2d');
     const flames=FLAMES.map(([x,y])=>({x,y,phase:random(0,100),wait:0,particles:[]}));
     const sparks=[];
+    let strike=null;
     let last=0,width=0,height=0,view={scale:1,x:0,y:0};
 
     // 算出背景圖（cover）實際畫在哪裡，火焰才能對準
@@ -51,6 +87,33 @@
       g.drawImage(img,x-w/2,y-h/2,w,h);
     }
 
+    function lightning(t){
+      strike??=newStrike(t,null);
+      const age=t-strike.at;
+      if(age>.9){strike=newStrike(t,strike);return;}
+      if(age<0)return;
+      const light=brightness(strike,age);
+      const [x,y]=strike.paths[0][0];
+      // 整片天空微微發亮，落雷那一側的雲層最亮
+      g.globalAlpha=.11*light;
+      g.fillStyle='#bfd2ff';
+      g.fillRect(0,0,IMAGE.w,IMAGE.h);
+      draw(sky,x,y+8,230,150,.75*light);
+      draw(sky,x,y+65,120,210,.4*light);
+      g.lineCap='round';g.lineJoin='round';
+      strike.paths.forEach((path,i)=>{
+        const thin=i?.55:1;
+        // 由寬而淡疊到細而亮，做出光暈
+        for(const [lineWidth,color,alpha] of [[11,'#6f8dff',.2],[5,'#a9c4ff',.5],[1.7,'#ffffff',1]]){
+          g.globalAlpha=alpha*light*(i?.8:1);
+          g.strokeStyle=color;g.lineWidth=lineWidth*thin;
+          g.beginPath();
+          path.forEach(([px,py],n)=>n?g.lineTo(px,py):g.moveTo(px,py));
+          g.stroke();
+        }
+      });
+    }
+
     function frame(now){
       if(!canvas.isConnected)return;
       requestAnimationFrame(frame);
@@ -62,6 +125,7 @@
       g.setTransform(view.scale,0,0,view.scale,view.x,view.y);
       g.globalCompositeOperation='lighter';
 
+      lightning(t);
       // 整個鐘面映著火光，緩緩起伏
       draw(halo,CLOCK.x,CLOCK.y,CLOCK.r*3,CLOCK.r*3,.2+.07*Math.sin(t*1.7)+.04*Math.sin(t*4.3));
       // 風：所有火焰一起偏向同一邊
