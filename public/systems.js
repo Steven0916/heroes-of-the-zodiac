@@ -158,12 +158,12 @@ const voyageAudio=(()=>{
     ascend(reduced){
       cancelCues();
       if(!enabled||!context||context.state!=='running')return;
-      playCue(reduced?25:540,at=>{
+      playCue(reduced?25:270,at=>{
         soundAt(72,at,.92,.055,bus,'sine',.012);
         soundAt(84,at+.025,.46,.019,bus,'sine',.011);
         soundAt(79,at+.125,.74,.032,bus,'sine',.014);
       });
-      if(!reduced)[1670,2040,2420,2780].forEach(after=>playCue(after,stoneStep));
+      if(!reduced)[835,1020,1210,1390].forEach(after=>playCue(after,stoneStep));
     }
   };
 })();

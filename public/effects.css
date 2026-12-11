@@ -145,3 +145,13 @@ html.calm .shrine .ring,html.calm .shrine .spark,html.calm .btn.gold::after{disp
 }
 .cloud-veil i{opacity:.78}
 @media(max-width:700px),(max-height:500px){dialog:not(#drawer):not(#projector){padding-bottom:calc(14px + env(safe-area-inset-bottom))}}
+
+/* ── 爬石階：整段約 1.6 秒（時間要和 game.js 的 claim、systems.js 的腳步聲一致） ── */
+.moon-sanctuary .climb-marker{animation:ascend-stairs .8s .7s cubic-bezier(.32,.11,.3,1) both}
+.shrine.lighting .shrine-body{animation:shrine-ignite .5s ease-out both}
+.shrine.approach .shrine-body{animation:shrine-arrive .3s .65s ease-out both}
+.moon-sanctuary .stair-new{animation:stairs-unveiled .22s .5s both}
+.moon-sanctuary .fire-igniting .flame-shape{animation:ignite-star-fire .38s .25s both}
+.moon-sanctuary .fire-igniting .fire-cup{animation:stairs-unveiled .15s .22s both}
+.moon-sanctuary .clock-previous{animation:clock-old .05s .32s both}
+.moon-sanctuary .clock-updating{animation:stairs-unveiled .07s .32s both}

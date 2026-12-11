@@ -381,7 +381,7 @@ function claim(){
   transit={from:current,to:state.completed};
   const reduced=calmMotion();
   show('transit');voyageAudio.ascend(reduced);
-  climbTimer=setTimeout(finishTravel,reduced?600:3220);
+  climbTimer=setTimeout(finishTravel,reduced?600:1610);
 }
 function placeStar(i){
   if(state.completed!==12||state.restored===12)return;
