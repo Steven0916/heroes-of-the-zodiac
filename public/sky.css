@@ -1,0 +1,60 @@
+/* ── 星空分頁 ── */
+.sky-tabs,.sky-hours{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+.sky-tabs [aria-pressed=true],.sky-hours [aria-pressed=true]{background:linear-gradient(#ffe1a0,#d9a850);color:#241a0a;border-color:#ffe1a0}
+.sky-hours b{margin-right:6px;font-size:1.1rem;color:#ffe3a3}
+.sky-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.sky-dome{display:block;width:100%;max-width:480px;margin:0 auto 8px}
+.dome-bg{fill:#0a1530;stroke:#d9b373;stroke-width:3}
+.dome-ring{fill:none;stroke:#8fa4c8;stroke-width:1;stroke-dasharray:3 6;opacity:.4}
+.dome-dir{fill:#ffe3a3;font-size:19px;font-weight:800}
+.dome-note{fill:#8fa4c8;font-size:13px}
+.dome-sign text{fill:#fff3d6;font-size:14px;font-weight:700;paint-order:stroke;stroke:#0a1530;stroke-width:4px}
+.sky line.on{stroke:#f3cd7e;stroke-width:1.6}
+.sky line.off{stroke:#7284a6;stroke-width:1;stroke-dasharray:2 4;opacity:.5}
+.sky circle.on{fill:#fff4cf;filter:drop-shadow(0 0 3px #ffc95e)}
+.sky circle.off{fill:#566687}
+.sky-list{list-style:none;margin:8px 0;padding:0;display:grid;gap:8px}
+.sky-list li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px;border:1px solid #8f744d88;border-radius:12px;background:#12203a}
+.sky-list h3{margin:0;font-size:1.05rem}
+.sky-list p{margin:2px 0 0;font-size:.9rem;color:#e3d6bb}
+.sky-list .btn{flex:none}
+.sky-tag{margin-left:8px;padding:1px 8px;border-radius:99px;background:#d9483a;color:#fff;font-size:.72rem;vertical-align:middle}
+
+.sky-code{max-width:30rem;display:grid;gap:10px}
+.sky-code input{display:block;width:12rem;margin-top:4px;padding:8px 10px;font:inherit;font-size:1.3rem;letter-spacing:.2em;text-transform:uppercase;border-radius:8px;border:1px solid #af8b56;background:#fff7e4;color:#172435}
+.sky-code .btn{justify-self:start}
+
+.class-sky{padding:16px;border:1px solid #d9b37380;border-radius:18px;background:radial-gradient(ellipse at 50% 0,#23396a,#0a1228 70%)}
+.class-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center}
+.class-head h2,.class-head p{margin:0}
+.class-head b{color:#ffd980;font-size:1.25em}
+.class-head .actions{margin:0}
+.class-bar{position:relative;height:22px;margin:12px 0;border-radius:99px;background:#060b18;border:1px solid #8f744d;overflow:hidden}
+.class-bar i{display:block;height:100%;background:linear-gradient(90deg,#c98a2e,#ffe29a);transition:width 1s}
+.class-bar span{position:absolute;inset:0;display:grid;place-items:center;font-size:.8rem;font-weight:800;color:#fff;text-shadow:0 0 4px #000,0 0 4px #000}
+.class-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.class-grid li{display:grid;justify-items:center;padding:8px 4px;border:1px solid #ffffff1f;border-radius:12px;background:#0b1530aa}
+.class-grid svg{width:100%;max-width:190px}
+.class-grid small{color:#bcc8e0}
+.class-grid li.complete{border-color:#ffd980;box-shadow:0 0 22px #ffbe4d80,inset 0 0 20px #ffbe4d33}
+.class-grid li.complete small{color:#ffe29a;font-weight:800}
+
+/* 全螢幕投影 */
+.sky:fullscreen{overflow:auto;padding:2vh 2vw;background:#060b18;color:#fff0d3}
+.sky:fullscreen .sky-tabs,.sky:fullscreen [data-sky=leave]{display:none}
+.sky:fullscreen .class-sky{min-height:96vh}
+.sky:fullscreen .class-grid svg{max-width:none;height:17vh}
+
+@media(max-width:700px){
+  .navbar nav{grid-template-columns:repeat(7,minmax(0,1fr))}
+  .navbar nav button{font-size:.6rem}
+  .navbar nav button[data-nav=sky]::before{content:"☾"}
+  .sky-grid{grid-template-columns:1fr}
+  .class-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .class-grid small{font-size:.68rem}
+}
+
+/* 標題區縮小，內容往上移 */
+#skyRoot .head{margin-bottom:6px}
+#skyRoot .head h1{font-size:clamp(1.6rem,4vw,2.4rem);margin-block:0}
+#skyRoot>.actions{margin-block:6px 10px}

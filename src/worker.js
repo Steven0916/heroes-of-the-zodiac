@@ -131,6 +131,21 @@ async function putProgress(request, env) {
   return json({ rev });
 }
 
+// 全班星空：只回傳班級名稱和各宮通過人數，不含任何學生姓名
+async function classSky(request, env, url) {
+  let code = (url.searchParams.get('class') || '').trim().toUpperCase();
+  if (!code) {
+    const student = await findByToken(request, env);
+    if (!student) return fail(401, '請輸入班級代碼。');
+    code = student.class_code;
+  }
+  const room = await env.DB.prepare('SELECT title FROM classes WHERE code = ?').bind(code).first();
+  if (!room) return fail(404, '找不到這個班級代碼，請向老師確認。');
+  const { results } = await env.DB.prepare('SELECT completed FROM students WHERE class_code = ?').bind(code).all();
+  const passed = Array.from({ length: 12 }, (_, i) => results.filter((s) => s.completed > i).length);
+  return json({ title: room.title, students: results.length, passed });
+}
+
 // 分享報告：知道連結的人可以看，只回傳學習成果
 async function getReport(shareId, env) {
   const student = await env.DB.prepare(
@@ -242,11 +257,13 @@ async function teacher(request, env, path) {
 
 export default {
   async fetch(request, env) {
-    const { pathname } = new URL(request.url);
+    const url = new URL(request.url);
+    const { pathname } = url;
     try {
       if (pathname === '/api/join' && request.method === 'POST') return await join(request, env);
       if (pathname === '/api/progress' && request.method === 'GET') return await getProgress(request, env);
       if (pathname === '/api/progress' && request.method === 'PUT') return await putProgress(request, env);
+      if (pathname === '/api/sky' && request.method === 'GET') return await classSky(request, env, url);
       const report = pathname.match(/^\/api\/report\/([a-f0-9]{32})$/);
       if (report && request.method === 'GET') return await getReport(report[1], env);
       if (pathname.startsWith('/api/teacher/')) return await teacher(request, env, pathname);

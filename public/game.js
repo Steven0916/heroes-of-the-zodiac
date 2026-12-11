@@ -280,7 +280,7 @@ function render(focus=false){
     if(b.dataset.nav===section)b.setAttribute('aria-current','page');
     else b.removeAttribute('aria-current');
   });
-  main.innerHTML=({home:homeView,intro:introView,sanctuary:sanctuaryView,transit:()=>sanctuaryView(true),island:islandView,journal,guide,summit,compass:compassView,notes:()=>islandNotes(islands[notedIsland]),report:reportView,teacher:()=>'<section class="wrap scene" id="teacherRoot">'+heading('老師專區','老師後台','建立班級、查看學習紀錄。')+pageBack()+'</section>'})[page]();
+  main.innerHTML=({home:homeView,intro:introView,sanctuary:sanctuaryView,transit:()=>sanctuaryView(true),island:islandView,journal,guide,summit,compass:compassView,notes:()=>islandNotes(islands[notedIsland]),report:reportView,sky:()=>'<section class="wrap scene" id="skyRoot">'+heading('真實的夜空','星空','抬頭找星座，和全班一起點亮星空。')+pageBack()+'</section>',teacher:()=>'<section class="wrap scene" id="teacherRoot">'+heading('老師專區','老師後台','建立班級、查看學習紀錄。')+pageBack()+'</section>'})[page]();
   document.dispatchEvent(new Event('zodiac:rendered'));
   voyageAudio.setScene(page==='island'&&chapter.stage===0?'gate':page);
   if(focus){
@@ -397,7 +397,7 @@ function placeStar(i){
   if(complete)announce('夜空已經復原。星空旅人證書已解鎖。');
   else main.querySelector('[data-finale]:enabled')?.focus({preventScroll:true});
 }
-const sidePages=new Set(['compass','journal','report','notes','guide','teacher']);
+const sidePages=new Set(['sky','compass','journal','report','notes','guide','teacher']);
 function navigate(dest){
   if(dest==='notes'||!['home','sanctuary',...sidePages].includes(dest))return;
   if(sidePages.has(dest)&&['intro','island','summit'].includes(page))suspendedPage=page;

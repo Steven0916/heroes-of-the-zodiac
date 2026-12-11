@@ -31,6 +31,7 @@ root.innerHTML=`
     <div class="teacher-row">
       <p>班級代碼（給學生輸入）：<span class="teacher-code" data-id="code"></span></p>
       <button type="button" class="btn gold" data-id="project">投影 QR Code</button>
+      <button type="button" class="btn" data-id="sky">全班星空</button>
     </div>
     <div class="teacher-scroll">
       <table>
@@ -71,6 +72,7 @@ async function loadStudents(){
   const code=$('classes').value;
   $('code').textContent=code||'請先建立班級';
   $('project').disabled=!code;
+  $('sky').disabled=!code;
   students=code?(await api('classes/'+code+'/students')).students:[];
   $('students').replaceChildren(...students.map(s=>{
     const tr=document.createElement('tr');
@@ -155,6 +157,7 @@ $('classes').onchange=()=>run(loadStudents);
 $('refresh').onclick=()=>run(()=>loadClasses($('classes').value));
 $('export').onclick=exportCsv;
 $('project').onclick=project;
+$('sky').onclick=()=>openClassSky($('classes').value);
 $('logout').onclick=()=>{
   sessionStorage.removeItem('teacher');
   password='';classes=[];students=[];
