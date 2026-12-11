@@ -129,24 +129,6 @@ function palaceGate(u,i){
   return '<button type="button" class="palace-gate '+(done?'done':locked?'locked':'next')+cue+'" style="--gate-x:'+x+'%;--gate-y:'+y+'%;--accent:'+(u?.color||'#f0d197')+'" data-island="'+i+'" aria-label="'+accessible+'" '+(locked||page==='transit'?'disabled':'')+'>'+
     '<span class="gate-temple" aria-hidden="true">'+templeIcon+braziers()+'</span><span class="gate-label">'+label+'</span></button>';
 }
-function fireClock(litCount,lighting){
-  const litNames=islands.slice(0,litCount).map(u=>u.name).join('、');
-  const next=islands[litCount];
-  const description='星火時鐘，已點燃 '+litCount+' / 12 道星火。'+
-    (litNames?'已點燃：'+litNames+'。':'')+(next?'下一道：'+next.name+'。':'十二道星火已集齊。');
-  const sockets=islands.map((u,i)=>{
-    const angle=(i*30-90)*Math.PI/180;
-    const x=90+62*Math.cos(angle),y=90+62*Math.sin(angle);
-    const lit=i<litCount;
-    const classes='fire-socket '+(lit?'fire-lit':'fire-dormant')+(lighting&&i===litCount-1?' fire-igniting':'');
-    return '<g class="'+classes+'" data-flame="'+u.i+'" transform="translate('+x.toFixed(2)+' '+y.toFixed(2)+')"><title>'+u.name+(lit?'已點燃':'尚未點燃')+'</title>'+
-      '<circle class="fire-cup" r="11.2"/><g class="flame-shape"><path class="flame-outer" d="M.7-8.1C2.3-4.8 5.2-3.1 5 1.1 4.8 4.3 2.8 6.1 0 6.1c-3.2 0-5.2-2.1-5.2-5.1 0-1.9.9-3.3 2.1-4.5-.1 1.3.3 2 1.1 2.3C-.6-2.9.2-5.4.7-8.1Z"/><path class="flame-inner" d="M.7-.1C2 1.6 2.6 2.6 2.2 3.8 1.6 5.8-1 5.7-1.9 4.3c-.7-1.2-.1-2.5 2.6-4.4Z"/></g><path class="fire-base" d="M-4 7.7H4"/></g>';
-  }).join('');
-  return '<figure class="fire-clock '+(litCount===12?' fire-complete':'')+'" role="img" aria-label="'+escapeHtml(description)+'"><svg viewBox="0 0 180 180" aria-hidden="true">'+
-    '<circle class="clock-rim" cx="90" cy="90" r="84"/><circle class="clock-rim-inner" cx="90" cy="90" r="78"/><circle class="clock-track" cx="90" cy="90" r="62"/><circle class="clock-heart" cx="90" cy="90" r="42"/>'+
-    '<path class="clock-rays" d="M90 46v7m0 74v7m44-44h-7m-74 0h-7m75-31-5 5m-52 52-5 5m62 0-5-5M64 64l-5-5"/>'+
-    sockets+(lighting?'<text class="clock-previous" x="90" y="91">'+(litCount-1)+' / 12</text>':'')+'<text class="clock-count '+(lighting?'clock-updating':'')+'" x="90" y="91">'+litCount+' / 12</text><text class="clock-inscription" x="90" y="108">星火時鐘</text></svg></figure>';
-}
 function sanctuaryScene(moving){
   const path=voyage.ascent.map(([x,y])=>x+','+y).join(' ');
   const last=state.completed+(moving?0:1);
@@ -157,20 +139,20 @@ function sanctuaryScene(moving){
   const traveler=moving?'<span class="climb-marker" style="--from-x:'+x1+'%;--from-y:'+y1+'%;--to-x:'+x2+'%;--to-y:'+y2+'%" aria-hidden="true">'+avatar(state.avatar)+'</span>':'';
   return '<div class="sanctuary '+(moving?'sanctuary-transit':'')+'" aria-label="奧林帕斯山石階，依黃道順序連接十二座宮殿">'+
     '<svg class="sanctuary-path" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline class="stair-edge" points="'+path+'"/><polyline class="stairs" points="'+path+'"/><polyline class="stair-open" points="'+open+'"/>'+freshPath+'</svg>'+
-    fireClock(state.completed,moving)+islands.map(palaceGate).join('')+palaceGate(null,12)+traveler+'</div>';
+    islands.map(palaceGate).join('')+palaceGate(null,12)+traveler+'</div>';
 }
 function compactSanctuary(moving){
   const index=moving?transit.from:state.completed;
   const u=islands[index];
   const next=islands[index+1]?.palace??'山頂神殿';
-  if(!u)return '<section class="compact-sanctuary"><div><p class="eyebrow">十二格星火全亮</p><h2>山頂神殿</h2><p class="sub">排列十二道星光，完成最後的試煉。</p></div>'+fireClock(12,false)+'</section>';
-  return '<section class="compact-sanctuary '+(moving?'compact-transit':'')+'" style="--palace-tone:'+u.color+'"><div class="compact-passage"><p class="eyebrow">'+(moving?'宮門星火':'第 '+(index+1)+' 宮')+'</p><div class="compact-temple" aria-hidden="true">'+templeIcon+braziers()+'</div><h2>'+u.palace+'</h2><p class="sub">'+(moving?'通往下一宮的石階正在亮起。':u.relief)+'</p><div class="compact-next"><span aria-hidden="true">✦</span> 下一站 · '+next+'</div>'+(moving?'<div class="compact-walk" aria-hidden="true">'+avatar(state.avatar)+'</div>':'')+'</div>'+fireClock(state.completed,moving)+'</section>';
+  if(!u)return '<section class="compact-sanctuary"><div><p class="eyebrow">十二格星火全亮</p><h2>山頂神殿</h2><p class="sub">排列十二道星光，完成最後的試煉。</p></div></section>';
+  return '<section class="compact-sanctuary '+(moving?'compact-transit':'')+'" style="--palace-tone:'+u.color+'"><div class="compact-passage"><p class="eyebrow">'+(moving?'宮門星火':'第 '+(index+1)+' 宮')+'</p><div class="compact-temple" aria-hidden="true">'+templeIcon+braziers()+'</div><h2>'+u.palace+'</h2><p class="sub">'+(moving?'通往下一宮的石階正在亮起。':u.relief)+'</p><div class="compact-next"><span aria-hidden="true">✦</span> 下一站 · '+next+'</div>'+(moving?'<div class="compact-walk" aria-hidden="true">'+avatar(state.avatar)+'</div>':'')+'</div></section>';
 }
 function sanctuaryView(moving=false){
   const next=islands[state.completed];
   const destination=next?.palace??'山頂神殿';
-  const subtitle=moving?'宮門火盆、時鐘、石階依序亮起。':
-    next?'從山腳白羊宮出發。每通過一宮，點亮一格星火並開啟下一段石階。':'十二格星火全亮。登上山頂神殿，完成最後的星光排列。';
+  const subtitle=moving?'宮門火盆、石階依序亮起。':
+    next?'從山腳白羊宮出發。每通過一宮，點亮一道星火並開啟下一段石階。':'十二格星火全亮。登上山頂神殿，完成最後的星光排列。';
   const compact=compactSanctuary(moving);
   return '<section class="wrap scene moon-sanctuary">'+heading(moving?'沿階而上':'月夜聖域',moving?'前往'+destination:'黃金十二宮',subtitle)+compact+
     '<details class="sanctuary-overview"><summary>查看完整十二宮</summary></details>'+sanctuaryScene(moving)+
@@ -376,7 +358,7 @@ function claim(){
   state.completed++;
   state.draft=freshDraft();
   save();
-  announce('已獲得'+islands[current].name+'徽章及'+islands[current].token+'，星火時鐘已點燃 '+state.completed+' / 12 道星火。');
+  announce('已獲得'+islands[current].name+'徽章及'+islands[current].token+'，已點燃 '+state.completed+' / 12 道星火。');
   transit={from:current,to:state.completed};
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   show('transit');voyageAudio.ascend(reduced);

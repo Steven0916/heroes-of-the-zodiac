@@ -23,3 +23,8 @@
 .projector-qr{width:min(46vh,80vw);margin:0 auto}
 .projector-qr svg{display:block;width:100%;height:auto}
 .projector-code{font-size:clamp(2.5rem,9vh,6rem);font-weight:700;letter-spacing:.2em;color:var(--gold);line-height:1.2}
+
+/* 地圖移除時鐘後，手機版卡片改成單欄 */
+@media(max-width:700px){.compact-sanctuary{grid-template-columns:minmax(0,1fr)}}
+/* 首頁神殿時鐘火焰 */
+.flame-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen}
