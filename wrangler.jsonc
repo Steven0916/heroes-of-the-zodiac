@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "heroes-of-the-zodiac",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "public", "binding": "ASSETS" },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "zodiac-db",
+      "database_id": "1aae1eaa-a3cc-4182-8003-ac8feb1af2b4",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

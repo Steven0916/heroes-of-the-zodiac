@@ -1,0 +1,11 @@
+{
+  "name": "heroes-of-the-zodiac",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler d1 migrations apply zodiac-db --local && wrangler dev",
+    "deploy": "wrangler d1 migrations apply zodiac-db --remote && wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.173.1"
+  }
+}

@@ -1,0 +1,18 @@
+/* 老師後台與分享報告 */
+body{margin:0;background:#101a28;color:#f4ebd4;font-family:system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif;line-height:1.6}
+main{max-width:60rem;margin:0 auto;padding:1.5rem}
+h1,h2{color:#eac482}
+a{color:#eac482}
+input,select,button{font:inherit;padding:.5rem .8rem;border-radius:6px;border:1px solid #6b5840}
+button{background:#eac482;color:#222b34;cursor:pointer}
+button.plain{background:transparent;color:#f4ebd4}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:1rem 0}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+th,td{padding:.5rem .75rem;border-bottom:1px solid #6b5840;text-align:left}
+.code{font-size:1.5rem;letter-spacing:.2em;color:#eac482}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:.75rem}
+.card{border:1px solid #6b5840;border-radius:10px;padding:1rem}
+.card strong{display:block;font-size:1.6rem;color:#eac482}
+#message{color:#eac482;min-height:1.6em}
+[hidden]{display:none!important}

@@ -1,0 +1,8 @@
+/* 班級登入視窗 */
+#cloudDialog{width:min(26rem,calc(100% - 2rem));max-height:90vh;overflow:auto;padding:1.5rem;border:1px solid var(--edge);border-radius:12px;background:var(--night);color:var(--shell)}
+#cloudDialog::backdrop{background:rgba(5,10,18,.75)}
+#cloudDialog h2{margin-top:0}
+#cloudDialog label{display:block;margin:.75rem 0}
+#cloudDialog input{display:block;width:100%;box-sizing:border-box;margin-top:.25rem;padding:.6rem;font:inherit;border:1px solid var(--edge);border-radius:6px;background:var(--shell);color:var(--ink)}
+.cloud-message{color:var(--gold)}
+.cloud-link{display:block;word-break:break-all;color:var(--gold);margin-bottom:1rem}

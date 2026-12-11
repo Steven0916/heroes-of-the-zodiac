@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>學習報告｜英雄星座冒險</title>
+<link rel="stylesheet" href="pages.css">
+</head>
+<body>
+<main>
+  <h1 id="name">學習報告</h1>
+  <p id="message" role="status">讀取中…</p>
+  <section id="report" hidden>
+    <div class="cards">
+      <div class="card">通過宮殿<strong id="completed"></strong></div>
+      <div class="card">獲得星星<strong id="stars"></strong></div>
+      <div class="card">答對率<strong id="accuracy"></strong></div>
+    </div>
+    <h2>各星座作答情形</h2>
+    <div class="scroll"><table><thead><tr><th>星座</th><th>答對 / 作答</th><th>答對率</th></tr></thead><tbody id="stats"></tbody></table></div>
+    <h2>最近的學習紀錄</h2>
+    <div class="scroll"><table><thead><tr><th>時間</th><th>通過宮殿</th><th>星星</th></tr></thead><tbody id="records"></tbody></table></div>
+  </section>
+  <p><a href="/">前往英雄星座冒險</a></p>
+</main>
+<script src="report.js"></script>
+</body>
+</html>
