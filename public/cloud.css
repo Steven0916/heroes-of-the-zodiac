@@ -6,3 +6,13 @@
 #cloudDialog input{display:block;width:100%;box-sizing:border-box;margin-top:.25rem;padding:.6rem;font:inherit;border:1px solid var(--edge);border-radius:6px;background:var(--shell);color:var(--ink)}
 .cloud-message{color:var(--gold)}
 .cloud-link{display:block;word-break:break-all;color:var(--gold);margin-bottom:1rem}
+
+/* 老師後台分頁 */
+.teacher [hidden]{display:none!important}
+.teacher-row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:0 0 1rem}
+.teacher input,.teacher select{padding:.6rem;font:inherit;border:1px solid var(--edge);border-radius:6px;background:var(--shell);color:var(--ink)}
+.teacher-code{font-size:1.5rem;letter-spacing:.2em;color:var(--gold)}
+.teacher-scroll{overflow-x:auto}
+.teacher table{width:100%;border-collapse:collapse;white-space:nowrap}
+.teacher th,.teacher td{padding:.5rem .75rem;border-bottom:1px solid var(--edge);text-align:left}
+.teacher td a{color:var(--gold)}

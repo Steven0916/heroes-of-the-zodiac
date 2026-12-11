@@ -2,41 +2,9 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
+<meta http-equiv="refresh" content="0;url=/#teacher">
 <title>老師後台｜英雄星座冒險</title>
-<link rel="stylesheet" href="pages.css">
 </head>
-<body>
-<main>
-  <h1>老師後台</h1>
-  <p id="message" role="status"></p>
-  <form id="login" class="row">
-    <label for="password">老師密碼</label>
-    <input id="password" type="password" required>
-    <button type="submit">登入</button>
-  </form>
-  <section id="panel" hidden>
-    <form id="newClass" class="row">
-      <input id="title" maxlength="30" placeholder="班級名稱，例如：五年甲班" required>
-      <button type="submit">建立班級</button>
-    </form>
-    <div class="row">
-      <label for="classes">班級</label>
-      <select id="classes"></select>
-      <button type="button" id="refresh">重新整理</button>
-      <button type="button" id="export">匯出 CSV</button>
-      <button type="button" id="logout" class="plain">登出</button>
-    </div>
-    <p>班級代碼（給學生輸入）：<span id="code" class="code"></span></p>
-    <div class="scroll">
-      <table>
-        <thead><tr><th>暱稱</th><th>通過宮殿</th><th>星星</th><th>答對率</th><th>最後遊玩</th><th>報告</th><th></th></tr></thead>
-        <tbody id="students"></tbody>
-      </table>
-    </div>
-  </section>
-</main>
-<script src="teacher.js"></script>
-</body>
+<body><a href="/#teacher">前往老師後台</a></body>
 </html>

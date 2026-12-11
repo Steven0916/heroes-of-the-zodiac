@@ -1,5 +1,33 @@
-'use strict';
-const $=id=>document.getElementById(id);
+/* 老師後台：遊戲裡的一個分頁。包在函式裡，避免和遊戲的變數撞名。 */
+(()=>{
+const root=document.createElement('div');
+root.className='teacher';
+root.innerHTML=`
+  <p class="cloud-message" data-id="message" role="status"></p>
+  <form class="panel teacher-row" data-id="login">
+    <label>老師密碼 <input data-id="password" type="password" required></label>
+    <button type="submit" class="btn gold">登入</button>
+  </form>
+  <div class="panel" data-id="panel" hidden>
+    <form class="teacher-row" data-id="newClass">
+      <input data-id="title" maxlength="30" placeholder="班級名稱，例如：五年甲班" aria-label="班級名稱" required>
+      <button type="submit" class="btn gold">建立班級</button>
+    </form>
+    <div class="teacher-row">
+      <label>班級 <select data-id="classes"></select></label>
+      <button type="button" class="btn" data-id="refresh">重新整理</button>
+      <button type="button" class="btn" data-id="export">匯出 CSV</button>
+      <button type="button" class="btn quiet" data-id="logout">登出</button>
+    </div>
+    <p>班級代碼（給學生輸入）：<span class="teacher-code" data-id="code"></span></p>
+    <div class="teacher-scroll">
+      <table>
+        <thead><tr><th>暱稱</th><th>通過宮殿</th><th>星星</th><th>答對率</th><th>最後遊玩</th><th>報告</th><th></th></tr></thead>
+        <tbody data-id="students"></tbody>
+      </table>
+    </div>
+  </div>`;
+const $=id=>root.querySelector('[data-id="'+id+'"]');
 let password=sessionStorage.getItem('teacher')||'',classes=[],students=[];
 
 async function api(path,method='GET',body){
@@ -37,7 +65,7 @@ async function loadStudents(){
       const td=document.createElement('td');td.textContent=text;tr.append(td);
     }
     const link=Object.assign(document.createElement('a'),{href:'/report#'+s.share_id,target:'_blank',textContent:'查看'});
-    const remove=Object.assign(document.createElement('button'),{type:'button',className:'plain',textContent:'刪除'});
+    const remove=Object.assign(document.createElement('button'),{type:'button',className:'btn quiet',textContent:'刪除'});
     remove.onclick=()=>{
       if(confirm('確定刪除「'+s.nickname+'」的所有紀錄？刪除後無法復原。'))
         run(async()=>{await api('students/'+s.id,'DELETE');await loadClasses(code);});
@@ -76,5 +104,21 @@ $('newClass').onsubmit=e=>{
 $('classes').onchange=()=>run(loadStudents);
 $('refresh').onclick=()=>run(()=>loadClasses($('classes').value));
 $('export').onclick=exportCsv;
-$('logout').onclick=()=>{sessionStorage.removeItem('teacher');location.reload();};
-if(password)run(()=>loadClasses());
+$('logout').onclick=()=>{
+  sessionStorage.removeItem('teacher');
+  password='';classes=[];students=[];
+  $('password').value='';$('students').replaceChildren();
+  $('panel').hidden=true;$('login').hidden=false;
+};
+
+document.addEventListener('zodiac:rendered',()=>{
+  const slot=document.querySelector('#teacherRoot');
+  if(!slot)return;
+  slot.append(root);
+  if(password)run(()=>loadClasses($('classes').value));
+});
+// 舊網址 /teacher 會導到 /#teacher
+const openFromHash=()=>{if(location.hash==='#teacher')navigate('teacher');};
+window.addEventListener('hashchange',openFromHash);
+openFromHash();
+})();
