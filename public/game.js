@@ -175,14 +175,36 @@ function palaceRelief(u){
   return '<figure class="palace-relief" role="img" aria-label="'+u.palace+'的'+u.relief+'" style="--palace-tone:'+u.color+'">'+
     '<div class="relief-tablet" aria-hidden="true">'+portrait(u)+'</div></figure>';
 }
+// 過關時星座逐一點亮：從第 1 顆星出發，每次畫一條接著亮星的連線，畫到哪顆就亮哪顆
+function lightingPlan(u){
+  const start=.7,step=.45,draw=.4;
+  const lit=u.points.map(()=>null);
+  lit[0]=start;
+  const waiting=[...u.edges],lines=[];
+  let time=start+.3;
+  while(waiting.length){
+    const k=Math.max(0,waiting.findIndex(([p,q])=>lit[p]!==null||lit[q]!==null));
+    let [from,to]=waiting.splice(k,1)[0];
+    if(lit[from]===null)[from,to]=[to,from];
+    lines.push({from,to,at:time});
+    if(lit[to]===null)lit[to]=time+draw*.85;
+    time+=step;
+  }
+  return {lit:lit.map(v=>v??start),lines,end:time};
+}
 function reliefReveal(u){
-  const [x,y]=u.points[u.bright];
+  const plan=lightingPlan(u);
+  const lines=plan.lines.map(({from,to,at})=>{
+    const [x1,y1]=u.points[from],[x2,y2]=u.points[to];
+    return '<line class="light-line" x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" style="transform-origin:'+x1+'px '+y1+'px;animation-delay:'+at.toFixed(2)+'s"/>';
+  }).join('');
+  const stars=u.points.map(([x,y],i)=>'<span class="point light-star'+(i===u.bright?' bright':'')+'" style="left:'+x+'%;top:'+y+'%;--at:'+plan.lit[i].toFixed(2)+'s" aria-hidden="true">'+starGlyph(u,i)+(i===u.bright?'<i style="animation-delay:'+plan.end.toFixed(2)+'s">'+u.star+'</i>':'')+'</span>').join('');
   return '<figure class="relief-reveal" style="--palace-tone:'+u.color+'">'+
-    '<div class="night-board reveal-board" role="img" aria-label="'+u.name+'示意星圖與神話浮雕。點亮的代表星為'+u.star+'。">'+
+    '<div class="night-board reveal-board" role="img" aria-label="'+u.name+'星圖與神話浮雕。點亮的代表星為'+u.star+'。">'+
     spaceDots()+'<div class="reveal-relief" aria-hidden="true">'+portrait(u)+'</div>'+
-    '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+chartLines(u,()=>true)+'</svg>'+chartDots(u,i=>i!==u.bright)+
-    '<span class="point bright reveal-star" style="left:'+x+'%;top:'+y+'%" aria-hidden="true">✦<i>'+u.star+'</i></span></div>'+
-    '<figcaption><strong>'+u.relief+'與'+u.name+'星圖</strong><span>'+u.watch+' 浮雕是神話想像，星點為觀星示意。</span></figcaption></figure>';
+    '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+lines+'</svg>'+stars+'</div>'+
+    '<div class="actions">'+button('replayStars','再看一次點亮','quiet')+'</div>'+
+    '<figcaption><strong>'+u.relief+'與'+u.name+'星圖</strong><span>'+u.watch+' 浮雕是神話想像，星星位置依實際天空繪製。</span></figcaption></figure>';
 }
 function spaceDots(){
   return Array.from({length:25},(_,i)=>'<span class="scatter" aria-hidden="true" style="left:'+((i*37+7)%96)+'%;top:'+((i*53+13)%92)+'%;font-size:'+(i%5===0?'.8rem':'.56rem')+'">'+(i%5===0?'✧':'·')+'</span>').join('');
@@ -423,6 +445,11 @@ const sceneActions={
   nextPuzzle,
   claim,
   skipClimb:finishTravel,
+  // 換上一份新的節點，動畫就會從頭播放
+  replayStars(){
+    const board=document.querySelector('.reveal-board');
+    board?.replaceWith(board.cloneNode(true));
+  },
   summitClue(){
     summitHint='下一道星光是'+islands[state.restored].name+'。';
     document.querySelector('#summitFeedback').textContent=summitHint;

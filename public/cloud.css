@@ -51,3 +51,16 @@
 .gate-braziers i+i{left:auto;right:26px}
 @media(max-width:700px){.gate-temple,.palace-gate.locked .gate-temple,.palace-gate.done .gate-temple,.palace-gate.next .gate-temple{width:64px;height:48px}.gate-temple.summit{width:80px;height:60px}.palace-sign{width:20px;height:20px}
 .compact-temple{width:128px;height:96px}}
+
+/* 過關時星座逐一點亮 */
+.reveal-board .light-line{stroke:#f6cf8a;stroke-width:2.5;stroke-linecap:round;filter:drop-shadow(0 0 3px #ffb765);transform-box:view-box;animation:line-grows .4s ease-out both}
+.reveal-board .light-star{animation:star-ignites .7s var(--at) both}
+.reveal-board .light-star i{animation:name-appears .5s both}
+@keyframes line-grows{from{transform:scale(0);opacity:0}1%{opacity:1}to{transform:scale(1);opacity:1}}
+@keyframes star-ignites{
+  0%{opacity:.18;scale:.6;filter:grayscale(1)}
+  45%{opacity:1;scale:1.9;filter:drop-shadow(0 0 10px #fff) drop-shadow(0 0 18px #ffb765)}
+  100%{opacity:1;scale:1;filter:drop-shadow(0 0 5px #ffd08a)}
+}
+@keyframes name-appears{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.reveal-board .light-line,.reveal-board .light-star,.reveal-board .light-star i{animation:none}}
