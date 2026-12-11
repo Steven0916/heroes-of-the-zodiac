@@ -52,8 +52,8 @@
     document.body.append(el);
     setTimeout(()=>el.remove(),time);
   }
-  const stoneGate=()=>veil('stone-gate','<div class="door left"><b></b></div><div class="door right"><b></b></div>',1700);
-  const clouds=()=>veil('cloud-veil',Array.from({length:16},(_,i)=>'<i class="'+(i%2?'right':'left')+'" style="--y:'+((i*37)%104-18)+'%;--w:'+(55+(i*29)%50)+'vw;--h:'+(30+(i*17)%28)+'vh;--late:'+((i*.07)%.28).toFixed(2)+'s"></i>').join(''),1700);
+  const stoneGate=()=>veil('stone-gate','<div class="door left"><b></b></div><div class="door right"><b></b></div>',750);
+  const clouds=()=>veil('cloud-veil',Array.from({length:16},(_,i)=>'<i class="'+(i%2?'right':'left')+'" style="--y:'+((i*37)%104-18)+'%;--w:'+(55+(i*29)%50)+'vw;--h:'+(30+(i*17)%28)+'vh;--late:'+((i*.035)%.14).toFixed(2)+'s"></i>').join(''),850);
 
   // ── 取得星光：光點飛向星象羅盤 ──
   function flyLight(){
