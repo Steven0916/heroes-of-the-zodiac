@@ -1,0 +1,125 @@
+/* 整體視覺：夜空與鎏金。只改外觀，刪掉 index.html 裡引用本檔的那一行就能還原。 */
+:root{--gold-text:linear-gradient(175deg,#fff3d2 8%,#f0cd8a 48%,#c8924c 92%);--line:#c8a26a40}
+
+/* ── 星空背景 ── */
+html{background:#080e19}
+body{background:transparent}
+body::before,body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none}
+body::before{background:
+  radial-gradient(ellipse 70% 45% at 85% 8%,#2b3f7a55,transparent 70%),
+  radial-gradient(ellipse 55% 40% at 5% 55%,#4a2f6e38,transparent 70%),
+  radial-gradient(ellipse 80% 50% at 55% 105%,#1c4a6240,transparent 70%),
+  linear-gradient(#0a1222,#0b1321 55%,#080d18)}
+body::after{background-image:
+  radial-gradient(1.4px 1.4px at 23px 41px,#fff 50%,transparent),
+  radial-gradient(1px 1px at 131px 157px,#cfe0ff 50%,transparent),
+  radial-gradient(1.7px 1.7px at 211px 67px,#ffe6b4 50%,transparent),
+  radial-gradient(1px 1px at 73px 229px,#fff 50%,transparent),
+  radial-gradient(1px 1px at 269px 263px,#bcd2ff 50%,transparent);
+  background-size:307px 311px,233px 241px,419px 397px,283px 293px,353px 347px;
+  opacity:.5;animation:sky-twinkle 6s ease-in-out infinite alternate}
+@keyframes sky-twinkle{from{opacity:.25}to{opacity:.65}}
+
+/* ── 頂部導覽 ── */
+header{background:linear-gradient(#121d33ee,#0d1728e0);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);box-shadow:0 8px 24px #0005}
+@media(min-width:701px) and (min-height:600px){header{position:sticky;top:0;z-index:20}}
+/* 收集進度條 */
+header::after{content:"";position:absolute;left:0;bottom:-1px;height:2px;width:var(--progress,0%);background:linear-gradient(90deg,#8a5f2c,#ffd98e);box-shadow:0 0 10px #ffc766;transition:width .8s ease}
+.brand{font-size:1.2rem;letter-spacing:.08em;text-shadow:0 0 18px #f3c97a66}
+.navbar nav button{position:relative;border-radius:999px;padding-inline:14px;transition:background .2s,color .2s}
+.navbar nav button:hover{background:#e9c27e1c}
+.navbar nav button[aria-current]{background:linear-gradient(#e9c27e33,#e9c27e14);box-shadow:inset 0 0 0 1px #e9c27e66}
+.utility{border-radius:999px;padding-inline:14px;background:linear-gradient(#233352,#17233a);border-color:#c8a26a80;transition:transform .15s,box-shadow .2s}
+.utility:hover{transform:translateY(-1px);box-shadow:0 4px 14px #e9c27e44}
+.log-count{background:linear-gradient(#3b2f1d,#1f1a14);border-color:#e0b56c;box-shadow:0 0 14px #e9b45f40}
+
+/* ── 標題 ── */
+.head h1,.hero h1 span,.system-summary strong{background:var(--gold-text);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+.head h1{width:fit-content;max-width:100%;filter:drop-shadow(0 3px 10px #000a);letter-spacing:.04em}
+.eyebrow{letter-spacing:.2em}
+.panel h2{color:#f8e8c4}
+
+/* ── 按鈕 ── */
+.btn{border-radius:10px;background:linear-gradient(#2d4066,#1c2a47);border-color:#c8a26a8c;box-shadow:0 3px 0 #0b1222,0 6px 14px #0005;transition:transform .15s,box-shadow .2s,filter .2s}
+.btn:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.12);box-shadow:0 5px 0 #0b1222,0 10px 22px #0007}
+.btn:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #0b1222}
+.btn.gold{position:relative;overflow:hidden;background:linear-gradient(#ffe7b0,#e4b565 55%,#c58d43);border-color:#ffe2a6;color:#2a1b08;box-shadow:inset 0 1px 0 #fff8,0 3px 0 #6d4a1c,0 8px 22px #e9a84a55}
+.btn.gold:hover:not(:disabled){box-shadow:inset 0 1px 0 #fff8,0 5px 0 #6d4a1c,0 12px 30px #f0b45a77}
+.btn.gold::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,#fff9,transparent);animation:shine 4.5s ease-in-out infinite;pointer-events:none}
+@keyframes shine{0%,60%{left:-60%}85%,100%{left:130%}}
+.btn.quiet{background:#14213899;box-shadow:none}
+
+/* ── 卡片 ── */
+.panel{position:relative;border-radius:16px;border-color:var(--line);background:linear-gradient(160deg,#1f2f4cf0,#131f36f0 55%,#101a2ef0);box-shadow:inset 0 1px 0 #ffffff12,0 14px 34px #0006}
+.panel::before{content:"";position:absolute;top:-1px;left:12%;right:12%;height:1px;background:linear-gradient(90deg,transparent,#ffd993,transparent);pointer-events:none}
+.system-summary strong{display:block;font-weight:900}
+
+/* ── 首頁 ── */
+.mast{background:radial-gradient(ellipse at 72% 40%,#31528055,transparent 58%);border-bottom-color:var(--line)}
+.hero h1{filter:drop-shadow(0 6px 18px #000b)}
+.temple-frame{border-radius:18px;border-color:#d9b373;box-shadow:0 0 0 6px #d9b37314,0 24px 60px #000a,0 0 70px #4a8dff2e}
+.temple-frame::after{border-radius:12px}
+.home-strip{gap:16px}
+.home-strip article{padding:16px 18px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(160deg,#1d2c48cc,#111c30cc);transition:transform .2s,border-color .2s,box-shadow .2s}
+.home-strip article:hover{transform:translateY(-4px);border-color:#e9c27e;box-shadow:0 12px 28px #0007,0 0 20px #e9c27e26}
+.home-strip em{box-shadow:0 0 16px #e9c27e55;background:#e9c27e14}
+
+/* ── 地圖與闖關 ── */
+.sanctuary{border-radius:18px;box-shadow:0 0 0 6px #d9b37312,0 22px 55px #000a}
+.steps{gap:8px}
+.steps li{border-radius:999px;transition:background .3s}
+.steps .here{background:linear-gradient(#ffe3a6,#dcaa5c);box-shadow:0 0 18px #f0bb6670}
+.night-board{border-radius:14px;border-color:#c8a26a8c;box-shadow:inset 0 0 40px #0008,0 8px 20px #0005}
+
+/* ── 星象羅盤：每張卡加上星座陶繪 ── */
+.compass-wheel .night-board,.compass-wheel>div{box-shadow:0 0 50px #4a7dd933}
+.journal article{transition:transform .2s,border-color .2s,box-shadow .2s}
+.journal article:not(.locked):hover{transform:translateY(-5px);border-color:#ffd993;box-shadow:0 16px 32px #0008,0 0 24px #e9c27e33}
+.compass-wheel+.journal article{text-align:center}
+.compass-wheel+.journal article::after{content:"";order:-1;display:block;width:104px;height:104px;margin:0 auto 8px;border-radius:50%;border:2px solid #e6bd79;background:#0a0503 var(--sprites) var(--ax) var(--ay)/400% 300%;box-shadow:0 0 0 4px #e6bd791f,0 0 22px #ee8c3c55}
+.compass-wheel+.journal article{display:flex;flex-direction:column;gap:2px}
+.compass-wheel+.journal article.locked::after{filter:grayscale(1) brightness(.5);box-shadow:none;border-color:#7d7d86}
+.compass-wheel+.journal article .windl{position:absolute;top:10px;left:12px}
+.compass-wheel+.journal article:nth-child(1){--ax:0%;--ay:0%}
+.compass-wheel+.journal article:nth-child(2){--ax:33.333%;--ay:0%}
+.compass-wheel+.journal article:nth-child(3){--ax:66.667%;--ay:0%}
+.compass-wheel+.journal article:nth-child(4){--ax:100%;--ay:0%}
+.compass-wheel+.journal article:nth-child(5){--ax:0%;--ay:50%}
+.compass-wheel+.journal article:nth-child(6){--ax:33.333%;--ay:50%}
+.compass-wheel+.journal article:nth-child(7){--ax:66.667%;--ay:50%}
+.compass-wheel+.journal article:nth-child(8){--ax:100%;--ay:50%}
+.compass-wheel+.journal article:nth-child(9){--ax:0%;--ay:100%}
+.compass-wheel+.journal article:nth-child(10){--ax:33.333%;--ay:100%}
+.compass-wheel+.journal article:nth-child(11){--ax:66.667%;--ay:100%}
+.compass-wheel+.journal article:nth-child(12){--ax:100%;--ay:100%}
+
+/* ── 表格、視窗、頁尾 ── */
+main tbody tr{transition:background .15s}
+main tbody tr:hover{background:#e9c27e14}
+#cloudDialog{border-radius:18px;border-color:#d9b373;background:linear-gradient(160deg,#21324f,#101a2e);box-shadow:0 30px 80px #000c,0 0 0 6px #d9b37318}
+#cloudDialog::backdrop{backdrop-filter:blur(4px)}
+footer{background:#0b1425cc;border-top-color:var(--line)}
+
+/* ── 換頁淡入 ── */
+main>.page-enter{animation:page-enter .5s ease-out backwards}
+@keyframes page-enter{from{opacity:0;translate:0 14px}}
+
+/* ── 手機：標題列縮小，導覽改成左右滑動 ── */
+@media(max-width:700px){
+  .navbar{padding-block:6px;gap:5px}
+  .brand{font-size:1.05rem}
+  .settings-bar{gap:4px;margin-bottom:0}
+  .settings-bar .utility,.settings-bar .log-count{min-height:40px;padding-inline:7px;font-size:.76rem;white-space:nowrap}
+  .navbar nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);padding-right:30px}
+  .navbar nav button{flex:none;white-space:nowrap;padding-inline:11px}
+  .home-strip{gap:10px;padding-block:16px}
+  .steps{gap:4px}
+  .steps li{border-radius:9px}
+  .compass-wheel+.journal article::after{width:76px;height:76px}
+}
+
+@media(prefers-reduced-motion:reduce){
+  body::after,.btn.gold::after,main>.page-enter{animation:none}
+  .btn.gold::after{display:none}
+}
+@media print{body::before,body::after{display:none}}

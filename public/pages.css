@@ -16,3 +16,10 @@ th,td{padding:.5rem .75rem;border-bottom:1px solid #6b5840;text-align:left}
 .card strong{display:block;font-size:1.6rem;color:#eac482}
 #message{color:#eac482;min-height:1.6em}
 [hidden]{display:none!important}
+
+/* 分享報告的外觀 */
+html{background:#080e19}
+body{min-height:100vh;background:radial-gradient(ellipse 70% 40% at 80% 0%,#2b3f7a66,transparent 70%),linear-gradient(#0a1222,#080d18)}
+.card{border-radius:16px;background:linear-gradient(160deg,#1f2f4c,#101a2e);box-shadow:0 10px 26px #0006}
+.card strong{font-size:2rem}
+tbody tr:hover{background:#e9c27e14}
