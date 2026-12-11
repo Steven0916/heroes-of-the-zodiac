@@ -1,0 +1,37 @@
+/* ── 我的生日星座 ── */
+#birthDialog{width:min(30rem,calc(100% - 1.5rem));max-height:calc(100% - 1.5rem);overflow:auto;padding:1.3rem;border:1px solid #d9b373;border-radius:20px;background:linear-gradient(165deg,#233658,#0d1628);color:#fff0d3;box-shadow:0 30px 80px #000c,0 0 0 6px #d9b37318}
+#birthDialog::backdrop{background:#050a12c9;backdrop-filter:blur(4px)}
+#birthDialog h2{margin:0 0 .4rem;color:#ffe3a3}
+.birth-row{display:flex;gap:12px;margin:1rem 0}
+.birth-row label{flex:1}
+.birth-row select{display:block;width:100%;margin-top:4px;padding:.6rem;font:inherit;font-size:1.1rem;border-radius:8px;border:1px solid #af8b56;background:#fff7e4;color:#172435}
+
+.birth-card{text-align:center}
+.birth-card h2{font-size:2rem}
+.birth-card .eyebrow{justify-content:center;margin:0}
+.birth-stars{display:block;width:100%;max-width:300px;margin:0 auto;border-radius:14px;background:radial-gradient(ellipse,#2c4673,#0a1224)}
+.birth-stars line{stroke:#f3cd7e;stroke-width:1.8;stroke-dasharray:1;animation:birth-draw 1.4s .5s ease-in-out backwards}
+.birth-stars circle{fill:#fff6d6;filter:drop-shadow(0 0 5px #ffc95e);animation:birth-star .6s ease-out backwards}
+@keyframes birth-draw{from{stroke-dashoffset:1}}
+@keyframes birth-star{from{opacity:0}}
+.birth-title{margin:.7rem 0 0;font-family:var(--serif);font-size:1.45rem;font-weight:900;color:#c9d3e6}
+.birth-card.awake .birth-title{color:#ffd980;text-shadow:0 0 16px #ffb74d}
+.birth-status{margin:.1rem 0 .7rem;font-size:.85rem;color:#b9c6df}
+.birth-card.awake .birth-status{color:#ffe29a;font-weight:800}
+.birth-card blockquote{margin:0;padding:.8rem 1rem;text-align:left;border-left:4px solid var(--tone);border-radius:8px;background:#ffffff10}
+.birth-card cite{display:block;margin-top:.4rem;text-align:right;font-size:.85rem;font-style:normal;color:#e3d3b0}
+.birth-mission{margin:.7rem 0;padding:.7rem 1rem;text-align:left;border:1px dashed #d9b373;border-radius:8px}
+.birth-mission b{display:block;color:#ffd980}
+.birth-fact{font-size:.8rem;text-align:left;color:#aebbd4}
+.birth-card .actions{justify-content:center}
+
+.birth-banner{display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:center;width:100%;margin:0 0 12px;padding:10px 16px;text-align:left;font:inherit;color:#fff0d3;cursor:pointer;border:1px solid #ffd980;border-radius:14px;background:linear-gradient(100deg,#4a3818,#1b2742);box-shadow:0 0 18px #ffbe4d33}
+.birth-banner b{color:#ffe3a3}
+.birth-banner span{grid-column:1;font-size:.88rem}
+.birth-banner em{grid-column:2;grid-row:1/3;font-style:normal;font-weight:800}
+
+/* 地圖上的守護宮標記 */
+.palace-gate.my-sign .gate-label{border-color:#ffd980;box-shadow:0 0 14px #ffbe4d;color:#ffe9b0}
+.palace-gate.my-sign .gate-label::before{content:"★ ";color:#ffd34d}
+
+@media(prefers-reduced-motion:reduce){.birth-stars line,.birth-stars circle{animation:none}}
