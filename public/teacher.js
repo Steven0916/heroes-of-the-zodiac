@@ -4,9 +4,18 @@ const root=document.createElement('div');
 root.className='teacher';
 root.innerHTML=`
   <p class="cloud-message" data-id="message" role="status"></p>
-  <form class="panel teacher-row" data-id="login">
+  <form class="panel teacher-row" data-id="login" hidden>
     <label>老師密碼 <input data-id="password" type="password" required></label>
     <button type="submit" class="btn gold">登入</button>
+  </form>
+  <form class="panel" data-id="setup" hidden>
+    <h2>第一次使用：建立老師密碼</h2>
+    <p>之後用這組密碼登入。至少 8 個字，只能用英文、數字和符號。</p>
+    <div class="teacher-row">
+      <label>新密碼 <input data-id="newPassword" type="password" minlength="8" maxlength="64" autocomplete="new-password" required></label>
+      <label>再輸入一次 <input data-id="confirmPassword" type="password" minlength="8" maxlength="64" autocomplete="new-password" required></label>
+      <button type="submit" class="btn gold">建立密碼並登入</button>
+    </div>
   </form>
   <div class="panel" data-id="panel" hidden>
     <form class="teacher-row" data-id="newClass">
@@ -52,7 +61,7 @@ async function run(task){
 
 async function loadClasses(selected){
   classes=(await api('classes')).classes;
-  $('login').hidden=true;$('panel').hidden=false;
+  $('login').hidden=true;$('setup').hidden=true;$('panel').hidden=false;
   $('classes').replaceChildren(...classes.map(c=>new Option(c.title+'（'+c.students+' 人）',c.code)));
   if(selected)$('classes').value=selected;
   await loadStudents();
@@ -117,6 +126,23 @@ $('login').onsubmit=e=>{
   password=$('password').value;
   run(async()=>{await loadClasses();sessionStorage.setItem('teacher',password);});
 };
+$('setup').onsubmit=e=>{
+  e.preventDefault();
+  const value=$('newPassword').value;
+  run(async()=>{
+    if(value!==$('confirmPassword').value)throw new Error('兩次輸入的密碼不一樣。');
+    try{await api('setup','POST',{password:value});}
+    catch(err){await showEntry();throw err;}
+    password=value;sessionStorage.setItem('teacher',password);
+    $('newPassword').value='';$('confirmPassword').value='';
+    await loadClasses();
+  });
+};
+// 還沒建立過密碼就顯示建立表單，否則顯示登入
+async function showEntry(){
+  const {ready}=await api('status');
+  $('setup').hidden=ready;$('login').hidden=!ready;
+}
 $('newClass').onsubmit=e=>{
   e.preventDefault();
   run(async()=>{
@@ -141,7 +167,11 @@ document.addEventListener('zodiac:rendered',()=>{
   const slot=document.querySelector('#teacherRoot');
   if(!slot)return;
   slot.append(root);
-  if(password)run(()=>loadClasses($('classes').value));
+  if(password)run(async()=>{
+    try{await loadClasses($('classes').value);}
+    catch(err){await showEntry();throw err;}
+  });
+  else run(showEntry);
 });
 // 舊網址 /teacher 會導到 /#teacher
 const openFromHash=()=>{if(location.hash==='#teacher')navigate('teacher');};

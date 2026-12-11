@@ -161,11 +161,37 @@ async function getReport(shareId, env) {
   });
 }
 
+async function hashPassword(password, salt) {
+  const encoder = new TextEncoder();
+  const key = await crypto.subtle.importKey('raw', encoder.encode(password), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits(
+    { name: 'PBKDF2', hash: 'SHA-256', salt: encoder.encode(salt), iterations: 20000 },
+    key,
+    256,
+  );
+  return [...new Uint8Array(bits)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
 // 老師後台
 async function teacher(request, env, path) {
-  if (!env.TEACHER_PASSWORD) return fail(503, '尚未設定老師密碼。');
-  // 比較雜湊值，避免從回應時間猜出密碼
-  if ((await sha256(bearer(request))) !== (await sha256(env.TEACHER_PASSWORD))) {
+  const saved = await env.DB.prepare('SELECT salt, hash FROM teacher WHERE id = 1').first();
+
+  if (path === '/api/teacher/status' && request.method === 'GET') return json({ ready: Boolean(saved) });
+
+  // 第一次使用時建立密碼；已經建立過就不能用這裡覆蓋
+  if (path === '/api/teacher/setup' && request.method === 'POST') {
+    const password = String((await readBody(request))?.password || '');
+    if (!/^[\x21-\x7e]{8,64}$/.test(password)) return fail(400, '密碼要 8 個字以上，只能用英文、數字和符號，不能有空格。');
+    const salt = randomHex(16);
+    const result = await env.DB.prepare('INSERT OR IGNORE INTO teacher (id, salt, hash, created_at) VALUES (1, ?, ?, ?)')
+      .bind(salt, await hashPassword(password, salt), Date.now())
+      .run();
+    if (!result.meta.changes) return fail(409, '老師密碼已經建立過了，請直接登入。');
+    return json({ ok: true });
+  }
+
+  if (!saved) return fail(403, '尚未建立老師密碼。');
+  if ((await hashPassword(bearer(request), saved.salt)) !== saved.hash) {
     await new Promise((resolve) => setTimeout(resolve, 800));
     return fail(401, '老師密碼錯誤。');
   }

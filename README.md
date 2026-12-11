@@ -38,15 +38,15 @@ git commit -m "說明你改了什麼"
 git push
 ```
 
-本機預覽要用老師後台時，先建立 `.dev.vars` 檔，內容是 `TEACHER_PASSWORD=自訂密碼`。
+## 老師密碼
 
-## 設定或更換老師密碼
+第一次打開「老師後台」時在網頁上建立。建立後只存加鹽雜湊，查不回原文。
+
+忘記密碼時，執行下面指令清除，再到網頁重新建立（班級和學生紀錄不受影響）：
 
 ```bash
-npx wrangler secret put TEACHER_PASSWORD
+npx wrangler d1 execute zodiac-db --remote --command "DELETE FROM teacher"
 ```
-
-請用至少 8 個英文或數字。密碼只存在 Cloudflare，不要寫進程式碼（這個儲存庫是公開的）。
 
 ## 個資提醒
 
