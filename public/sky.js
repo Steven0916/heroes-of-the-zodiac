@@ -121,6 +121,7 @@ function dome(date,time,season){
     '<g class="dome-turn"><circle class="dome-bg" cx="200" cy="200" r="'+R+'"/><circle class="dome-ring" cx="200" cy="200" r="'+R*2/3+'"/><circle class="dome-ring" cx="200" cy="200" r="'+R/3+'"/>'+
     '<path class="dome-zenith" d="M195 200H205M200 195V205"/>'+lines+guide+stars+labels+names+moonDrawn+
     compass.map(([t,x,y])=>'<text class="dome-dir" x="'+x+'" y="'+y+'" text-anchor="middle">'+t+'</text>').join('')+'</g></svg>'+
+    '<div class="dome-tools"><button type="button" class="btn" data-zoom="out" aria-label="縮小星盤">－ 縮小</button><span class="dome-level" aria-live="polite">100%</span><button type="button" class="btn" data-zoom="in" aria-label="放大星盤">＋ 放大</button></div>'+
     '<div class="dome-tools"><button type="button" class="btn" data-turn="-45" aria-label="星盤向左轉">↺ 左轉</button><button type="button" class="btn" data-turn="45" aria-label="星盤向右轉">右轉 ↻</button><button type="button" class="btn quiet" data-turn="reset">重置視角</button></div>'+
     '<p class="dome-facing" aria-live="polite"></p>'+
     (season?'':'<p class="moon-note">'+(moonDrawn?'今晚的月亮：<b>'+moon.name+'</b>':'這個時間看不到月亮（月相：'+moon.name+'）')+'</p>');
@@ -148,7 +149,7 @@ function tonightView(){
     '<div class="sky-hours" role="group" aria-label="選擇觀星時間"><b>'+month+' 月 '+day+' 日</b>'+
     hours.map(([h,t])=>'<button type="button" class="btn" data-hour="'+h+'" aria-pressed="'+(h===hour)+'">'+t+'</button>').join('')+'</div>'+
     (daytime?'<p class="sky-day">現在是白天，太陽太亮看不到星星。這是此刻藏在藍天後面的星空。</p>':'')+
-    '<div class="sky-grid"><div class="panel">'+dome(date,time,info)+'<p class="sub">用手指或滑鼠拖曳可以轉動星盤：把你面向的方向轉到下面，再舉到頭上對照。圓心是正頭頂，金色是黃道星座。</p></div>'+
+    '<div class="sky-grid"><div class="panel">'+dome(date,time,info)+'<p class="sub">拖曳可以轉動星盤：把你面向的方向轉到下面，再舉到頭上對照。雙指開合或滾輪可以放大，放大後拖曳是移動畫面。金色是黃道星座。</p></div>'+
     '<div class="panel">'+(info?'<div class="season-card"><h2>'+info.name+'季星空 · '+info.title+'</h2><p>'+info.tip+'</p></div><h3>這時看得到的黃道星座</h3>':
       '<h2>今晚找找看</h2><p class="sub">我的觀星紀錄：看過 <b>'+Object.keys(seen).length+'</b> / 12 個星座</p>')+'<ul class="sky-list">'+
     list.map(s=>{
@@ -207,7 +208,8 @@ function draw(){
   root.innerHTML='<div class="sky-tabs" role="group" aria-label="星空內容">'+
     [['tonight','今晚抬頭看'],['class','全班星空']].map(([k,t])=>'<button type="button" class="btn" data-tab="'+k+'" aria-pressed="'+(tab===k)+'">'+t+'</button>').join('')+
     '</div><div data-sky="body">'+(tab==='tonight'?tonightView():'<p class="sub">讀取中…</p>')+'</div>';
-  if(tab!=='class'){turn(angle);return;}
+  fingers.clear();grab=null;
+  if(tab!=='class'){turn(angle);applyView();return;}
   loadClass();
   // 投影時每 15 秒更新一次
   timer=setInterval(()=>{
@@ -226,7 +228,51 @@ function turn(value){
   g.querySelectorAll('text').forEach(t=>t.setAttribute('transform','rotate('+(-angle)+' '+t.getAttribute('x')+' '+t.getAttribute('y')+')'));
   root.querySelector('.dome-facing').textContent='圖的下方是'+direction((angle+180)%360)+'方';
 }
+/* ── 放大縮小 ── */
+const MAX_ZOOM=4;
+let view={zoom:1,x:200,y:202};
+function applyView(){
+  const svg=root.querySelector('.sky-dome');
+  if(!svg)return;
+  const w=408/view.zoom,h=412/view.zoom;
+  // 放大後可以移動，但不能移出星盤外
+  const keep=(v,mid,full,part)=>Math.min(mid+(full-part)/2,Math.max(mid-(full-part)/2,v));
+  view.x=keep(view.x,200,408,w);
+  view.y=keep(view.y,202,412,h);
+  svg.setAttribute('viewBox',(view.x-w/2)+' '+(view.y-h/2)+' '+w+' '+h);
+  // 文字放大得比星星慢，才不會擠在一起
+  svg.style.setProperty('--zk',Math.sqrt(view.zoom));
+  svg.classList.toggle('zoomed',view.zoom>1);
+  root.querySelector('.dome-level').textContent=Math.round(view.zoom*100)+'%';
+  root.querySelector('[data-zoom=out]').disabled=view.zoom<=1;
+  root.querySelector('[data-zoom=in]').disabled=view.zoom>=MAX_ZOOM;
+}
+// 縮放到指定倍率；有給畫面座標時，手指或游標下的那一點保持不動
+function zoomTo(zoom,at){
+  const svg=root.querySelector('.sky-dome');
+  if(!svg)return;
+  const next=Math.min(MAX_ZOOM,Math.max(1,zoom));
+  if(at){
+    const box=svg.getBoundingClientRect();
+    const fx=(at.x-box.left)/box.width-.5,fy=(at.y-box.top)/box.height-.5;
+    view.x+=fx*408*(1/view.zoom-1/next);
+    view.y+=fy*412*(1/view.zoom-1/next);
+  }
+  view.zoom=next;
+  applyView();
+}
+
+// 一指：原始大小時轉動，放大時移動。兩指：開合縮放
+const fingers=new Map();
 let grab=null;
+function startGrab(){
+  const svg=root.querySelector('.sky-dome');
+  const [p,q]=[...fingers.values()];
+  if(!p||!svg)grab=null;
+  else if(q)grab={mode:'pinch',svg,gap:Math.hypot(p.x-q.x,p.y-q.y)||1,zoom:view.zoom};
+  else if(view.zoom>1)grab={mode:'move',svg,x:p.x,y:p.y,cx:view.x,cy:view.y};
+  else grab={mode:'turn',svg,from:pointerAngle({clientX:p.x,clientY:p.y},svg)-angle};
+}
 function pointerAngle(e,svg){
   const box=svg.getBoundingClientRect();
   return deg(Math.atan2(e.clientY-box.top-box.height/2,e.clientX-box.left-box.width/2));
@@ -235,13 +281,31 @@ root.addEventListener('pointerdown',e=>{
   const svg=e.target.closest('.sky-dome');
   if(!svg)return;
   e.preventDefault();
-  grab={svg,id:e.pointerId,from:pointerAngle(e,svg)-angle};
-  svg.setPointerCapture?.(e.pointerId);
+  fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  try{svg.setPointerCapture(e.pointerId);}catch{}
+  startGrab();
 });
 root.addEventListener('pointermove',e=>{
-  if(grab?.id===e.pointerId)turn(pointerAngle(e,grab.svg)-grab.from);
+  if(!fingers.has(e.pointerId)||!grab)return;
+  fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(grab.mode==='pinch'){
+    const [p,q]=[...fingers.values()];
+    zoomTo(grab.zoom*Math.hypot(p.x-q.x,p.y-q.y)/grab.gap,{x:(p.x+q.x)/2,y:(p.y+q.y)/2});
+  }else if(grab.mode==='move'){
+    const box=grab.svg.getBoundingClientRect();
+    view.x=grab.cx-(e.clientX-grab.x)/box.width*408/view.zoom;
+    view.y=grab.cy-(e.clientY-grab.y)/box.height*412/view.zoom;
+    applyView();
+  }else turn(pointerAngle(e,grab.svg)-grab.from);
 });
-for(const type of ['pointerup','pointercancel'])root.addEventListener(type,()=>{grab=null;});
+for(const type of ['pointerup','pointercancel'])root.addEventListener(type,e=>{
+  if(fingers.delete(e.pointerId))startGrab();
+});
+root.addEventListener('wheel',e=>{
+  if(!e.target.closest('.sky-dome'))return;
+  e.preventDefault();
+  zoomTo(view.zoom*(e.deltaY<0?1.15:1/1.15),{x:e.clientX,y:e.clientY});
+},{passive:false});
 
 root.addEventListener('click',e=>{
   const b=e.target.closest('button');
@@ -253,7 +317,9 @@ root.addEventListener('click',e=>{
     if(season!=='today'&&hour==='now')hour=20;
     const y=scrollY;draw();scrollTo(0,y);
   }
-  else if(b.dataset.turn)turn(b.dataset.turn==='reset'?0:angle+Number(b.dataset.turn));
+  else if(b.dataset.zoom)zoomTo(view.zoom*(b.dataset.zoom==='in'?1.5:1/1.5));
+  else if(b.dataset.turn==='reset'){view={zoom:1,x:200,y:202};applyView();turn(0);}
+  else if(b.dataset.turn)turn(angle+Number(b.dataset.turn));
   else if(b.dataset.seen){
     const seen=sightings(),i=b.dataset.seen;
     if(seen[i])delete seen[i];else seen[i]=today();

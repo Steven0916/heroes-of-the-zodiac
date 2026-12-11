@@ -81,3 +81,15 @@
 .season-card h2{margin:0 0 6px;font-size:1.25rem;color:#a8ecff}
 .season-card p{margin:0}
 @media(max-width:700px){.sky-hours .btn{padding-inline:10px;min-height:42px;font-size:.88rem}.sky-hours b{width:100%}}
+
+/* ── 放大縮小 ── */
+.dome-tools{align-items:center;margin-bottom:8px}
+.dome-level{min-width:3.6em;text-align:center;font-weight:800;color:#ffe29a}
+.dome-tools .btn:disabled{opacity:.4;cursor:default}
+.sky-dome.zoomed{cursor:move;border-radius:14px}
+.sky-dome .con-name{font-size:calc(9px / var(--zk,1))}
+.sky-dome .zodiac-name{font-size:calc(12.5px / var(--zk,1))}
+.sky-dome .star-name{font-size:calc(8.5px / var(--zk,1))}
+.sky-dome .asterism-name{font-size:calc(13px / var(--zk,1))}
+.sky-dome .dome-dir{font-size:calc(15px / var(--zk,1))}
+.sky-dome text{stroke-width:calc(3px / var(--zk,1))}
