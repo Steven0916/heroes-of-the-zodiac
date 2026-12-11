@@ -85,7 +85,7 @@ function homeView(){
     '<div class="wrap home-strip"><article><em aria-hidden="true">⌖</em><div><b>登上十二座宮殿</b><span>依傳統黃道順序逐宮解謎。</span></div></article><article><em aria-hidden="true">✧</em><div><b>讀懂星圖</b><span>聽神話、連星星、辨認亮星。</span></div></article><article><em aria-hidden="true">❖</em><div><b>重建整片夜空</b><span>將星光送回奧林帕斯山。</span></div></article></div>';
 }
 function avatar(n){
-  return '<span class="avatar-art hero" aria-hidden="true">'+heroSvg(n)+'</span>';
+  return '<span class="avatar-art figure-art" aria-hidden="true">'+heroSvg(n)+'</span>';
 }
 function introView(){
   const [title,copy]=voyage.intro[introStep];
@@ -358,12 +358,7 @@ function nextPuzzle(){
   if(!chapter.work.done)return;
   if(chapter.puzzle===2){
     stage(4,'.reward h2');announce('三道謎題已解開，可以領取星光。');
-    const board=document.querySelector('.reveal-board');
-    cosmosBurst(islands[current],()=>{
-      if(!board?.isConnected)return;
-      board.replaceWith(board.cloneNode(true));
-      playStarSound(true);
-    });
+    playStarSound(true);
     if(!state.audio)notice('想聽過關音效，請點右上角的「靜音中」開啟聲音。');
     return;
   }

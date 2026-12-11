@@ -65,7 +65,7 @@ const narrator=(()=>{
     try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch{}
   };
   $('voice').onchange=$('rate').onchange=remember;
-  $('test').onclick=()=>{remember();speak('你好，我是雅典娜的貓頭鷹。燃起你的勇氣，一起尋回十二道星光吧！');};
+  $('test').onclick=()=>{remember();speak('你好，我是雅典娜的貓頭鷹。我們一起尋回十二道星光吧！');};
   $('close').onclick=()=>{stop();dialog.close();};
   synth?.addEventListener?.('voiceschanged',()=>{if(dialog.open)fill();});
 

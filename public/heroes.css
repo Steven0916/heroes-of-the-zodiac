@@ -1,0 +1,17 @@
+/* ── 旅人角色 ── */
+.avatar-art.figure-art{width:96px;height:125px;filter:drop-shadow(0 4px 5px #0008)}
+.avatar-art.figure-art::before,.avatar-art.figure-art::after{content:none}
+.avatar-art.figure-art svg{display:block;width:100%;height:100%;overflow:visible}
+.avatars .avatar{padding:10px 5px;border-radius:14px;gap:8px;font-size:.9rem;transition:transform .2s}
+.avatars .avatar:hover{transform:translateY(-3px)}
+.traveler-profile .avatar-art.figure-art{width:78px;height:101px}
+.climb-marker .avatar-art.figure-art{width:62px;height:81px;transform:none}
+.compact-walk .avatar-art.figure-art{width:62px;height:81px}
+
+/* ── 朗讀設定 ── */
+#voiceDialog{width:min(26rem,calc(100% - 2rem));padding:1.5rem;border:1px solid #d9b373;border-radius:18px;background:linear-gradient(160deg,#21324f,#101a2e);color:var(--shell)}
+#voiceDialog::backdrop{background:#050a12bf}
+#voiceDialog h2{margin:0 0 .5rem}
+#voiceDialog label{display:block;margin:.75rem 0}
+#voiceDialog select{display:block;width:100%;margin-top:.25rem;padding:.6rem;font:inherit;border:1px solid var(--edge);border-radius:8px;background:var(--shell);color:var(--ink)}
+.voice-note{font-size:.88rem;color:#e3d3b0;margin-bottom:.75rem}
