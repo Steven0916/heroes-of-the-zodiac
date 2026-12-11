@@ -192,6 +192,10 @@ function lightingPlan(u){
   }
   return {lit:lit.map(v=>v??start),lines,end:time};
 }
+function playStarSound(fanfare){
+  const plan=lightingPlan(islands[current]);
+  voyageAudio.reward(plan.lit,plan.end,fanfare);
+}
 function reliefReveal(u){
   const plan=lightingPlan(u);
   const lines=plan.lines.map(({from,to,at})=>{
@@ -372,7 +376,10 @@ function giveHint(){
 function nextPuzzle(){
   if(!chapter.work.done)return;
   if(chapter.puzzle===2){
-    stage(4,'.reward h2');announce('三道謎題已解開，可以領取星光。');return;
+    stage(4,'.reward h2');announce('三道謎題已解開，可以領取星光。');
+    playStarSound(true);
+    if(!state.audio)notice('想聽過關音效，請點右上角的「靜音中」開啟聲音。');
+    return;
   }
   chapter.puzzle++;chapter.work=freshWork();
   stage(3,'#puzzle h2');
@@ -449,6 +456,8 @@ const sceneActions={
   replayStars(){
     const board=document.querySelector('.reveal-board');
     board?.replaceWith(board.cloneNode(true));
+    playStarSound(false);
+    if(!state.audio)notice('想聽音效，請點右上角的「靜音中」開啟聲音。');
   },
   summitClue(){
     summitHint='下一道星光是'+islands[state.restored].name+'。';

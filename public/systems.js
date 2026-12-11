@@ -1,7 +1,7 @@
 /* Music, courtyard wind and transition sounds are synthesized locally. */
 const voyageAudio=(()=>{
   let context,bus,music,wind,gusts,interval,enabled=false,ducked=false,scene='home',beat=0;
-  let cueTimers=[];
+  let cueTimers=[],reward;
   const chords=[[45,52,57,60,64],[41,48,53,57,60],[48,55,60,64,67],[43,50,55,59,62]];
   const pattern=[2,4,3,1,3,4,2,1];
   const hz=n=>440*2**((n-69)/12);
@@ -69,6 +69,40 @@ const voyageAudio=(()=>{
     cueTimers.forEach(clearTimeout);
     cueTimers=[];
   }
+  // 過關音效用獨立的音量節點，離開畫面或重播時可以整段切掉
+  function stopReward(){
+    reward?.disconnect();
+    reward=null;
+  }
+  // starTimes：每顆星亮起的秒數（和動畫相同）；end：整個星座完成的秒數
+  async function playReward(starTimes,end,fanfare){
+    stopReward();
+    if(!enabled||document.hidden)return;
+    const asked=performance.now();
+    await wake();
+    if(context?.state!=='running')return;
+    stopReward();
+    reward=context.createGain();
+    reward.connect(bus);
+    const zero=context.currentTime+.03-(performance.now()-asked)/1000;
+    const note=(pitch,after,length,volume,type,attack=.012)=>
+      soundAt(pitch,Math.max(context.currentTime,zero+after),length,volume,reward,type,attack);
+    // 過關小號角
+    if(fanfare)[[67,0],[72,.13],[76,.26],[79,.39]].forEach(([pitch,after],i)=>{
+      note(pitch,after,i===3?.7:.24,.085,'triangle');
+      note(pitch+12,after,.2,.022,'sine');
+    });
+    // 星星依亮起順序越叮越高（五聲音階）
+    const scale=[72,74,76,79,81,84,86,88,91,93,96,98];
+    [...starTimes].sort((a,b)=>a-b).forEach((after,i)=>{
+      const pitch=scale[Math.min(i,scale.length-1)];
+      note(pitch,after+.12,.75,.075,'sine',.006);
+      note(pitch+12,after+.12,.28,.018,'sine',.004);
+    });
+    // 星座完成：和弦與一串閃爍音
+    [60,67,72,76,79].forEach(pitch=>note(pitch,end+.15,1.9,.045,'triangle',.05));
+    [96,100,103,108,103,108].forEach((pitch,i)=>note(pitch,end+.25+i*.09,.4,.02,'sine',.005));
+  }
   function stoneStep(at){
     const noise=context.createBufferSource(),shape=context.createBiquadFilter(),gain=context.createGain();
     noise.buffer=gusts.buffer;
@@ -94,7 +128,8 @@ const voyageAudio=(()=>{
     setEnabled(value,activate=false){enabled=value;if(activate&&enabled)wake();else if(!enabled)stop();},
     wake,
     visibility(){if(document.hidden)stop();else if(context)wake();},
-    setScene(value){scene=value;if(value!=='transit')cancelCues();levels();},
+    setScene(value){scene=value;if(value!=='transit')cancelCues();if(value!=='island')stopReward();levels();},
+    reward:playReward,
     duck(value){ducked=value;levels();},
     ascend(reduced){
       cancelCues();
