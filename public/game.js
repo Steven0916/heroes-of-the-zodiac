@@ -342,6 +342,7 @@ function pickPuzzle(i){
   if(q.type==='connect'&&i<work.step)return;
   if(i!==correctChoice(q,work.step)){
     work.mistakes++;
+    voyageAudio.answer('wrong');
     work.hints=Math.min(2,Math.max(work.hints,work.mistakes));
     islandHint='再觀察一次。'+hintFor(q,work,work.hints);
     updateChapter();
@@ -350,6 +351,7 @@ function pickPuzzle(i){
     return;
   }
   work.step++;
+  voyageAudio.answer(work.step===goal(q)?'solved':'right',work.step-1);
   if(work.step===goal(q)){
     work.done=true;
     work.rating=3-Math.max(work.hints,Math.min(2,work.mistakes));
@@ -403,6 +405,7 @@ function claim(){
 function placeStar(i){
   if(state.completed!==12||state.restored===12)return;
   if(i!==state.restored){
+    voyageAudio.answer('wrong');
     const prev=state.restored?islands[state.restored-1].name:null;
     summitHint=prev?'回想登宮順序。下一道星光緊接在'+prev+'之後。':'由傳統十二星座的第一座牡羊座開始。';
     document.querySelector('#summitFeedback').textContent=summitHint;return;
@@ -410,6 +413,7 @@ function placeStar(i){
   state.restored++;
   save();summitHint='';
   const complete=state.restored===12;
+  voyageAudio.answer(complete?'solved':'right',state.restored-1);
   render(complete);
   if(complete)announce('夜空已經復原。星空旅人證書已解鎖。');
   else main.querySelector('[data-finale]:enabled')?.focus({preventScroll:true});

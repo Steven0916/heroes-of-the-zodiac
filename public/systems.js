@@ -103,6 +103,29 @@ const voyageAudio=(()=>{
     [60,67,72,76,79].forEach(pitch=>note(pitch,end+.15,1.9,.045,'triangle',.05));
     [96,100,103,108,103,108].forEach((pitch,i)=>note(pitch,end+.25+i*.09,.4,.02,'sine',.005));
   }
+  // 作答音效。kind：right 答對一步、solved 解開整題、wrong 答錯
+  async function playAnswer(kind,step=0){
+    if(!enabled||document.hidden)return;
+    await wake();
+    if(context?.state!=='running')return;
+    const now=context.currentTime+.02;
+    const note=(pitch,after,length,volume,type,attack=.008)=>soundAt(pitch,now+after,length,volume,bus,type,attack);
+    if(kind==='wrong'){
+      // 低而柔和，提醒再試一次，不要像警報
+      note(55,0,.22,.11,'triangle',.02);
+      note(51,.17,.38,.1,'triangle',.02);
+    }else if(kind==='solved'){
+      [76,79,84,88].forEach((pitch,i)=>{
+        note(pitch,i*.09,i===3?.75:.3,.085,'sine');
+        note(pitch+12,i*.09,.2,.018,'sine');
+      });
+    }else{
+      // 連續答對時音調跟著往上
+      const pitch=79+[0,2,4,5,7,9,11,12][Math.min(step,7)];
+      note(pitch,0,.2,.085,'sine');
+      note(pitch+5,.09,.35,.085,'sine');
+    }
+  }
   function stoneStep(at){
     const noise=context.createBufferSource(),shape=context.createBiquadFilter(),gain=context.createGain();
     noise.buffer=gusts.buffer;
@@ -130,6 +153,7 @@ const voyageAudio=(()=>{
     visibility(){if(document.hidden)stop();else if(context)wake();},
     setScene(value){scene=value;if(value!=='transit')cancelCues();if(value!=='island')stopReward();levels();},
     reward:playReward,
+    answer:playAnswer,
     duck(value){ducked=value;levels();},
     ascend(reduced){
       cancelCues();
