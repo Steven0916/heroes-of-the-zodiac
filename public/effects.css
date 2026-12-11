@@ -158,3 +158,14 @@ html.calm .shrine .ring,html.calm .shrine .spark,html.calm .btn.gold::after{disp
 
 /* 射手座：亮星名稱放在左邊，才不會蓋住弓下端的星 */
 .night-board[aria-label^="射手座"] .point.bright i{top:12px;left:auto;right:36px;translate:0}
+
+/* ── 選配樂 ── */
+#musicDialog{color:var(--marble);background:linear-gradient(165deg,#16254a,#0a1228);border-radius:16px;width:min(420px,calc(100% - 24px))}
+#musicDialog::backdrop{background:#040814aa}
+#musicDialog h2{margin:0}
+.music-list{display:grid;gap:8px;margin:10px 0 14px}
+.music-list .btn{display:grid;justify-content:start;justify-items:start;gap:0;text-align:left;width:100%;padding:8px 14px}
+.music-list .btn span{font-size:.85rem;font-weight:400;opacity:.85}
+.music-list [aria-pressed=true]{background:linear-gradient(170deg,#fbf0cf,#e2c485 45%,#b08d57);color:#1b1406}
+.music-list [aria-pressed=true] b::before{content:"♫ "}
+@media(max-width:700px),(max-height:500px){#musicDialog{width:100%}}

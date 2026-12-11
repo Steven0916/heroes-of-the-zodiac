@@ -35,9 +35,11 @@ const voyageAudio=(()=>{
   }
   // 每 0.1 秒把接下來的音符排好，節奏才穩
   function tick(){
-    if(!score)score=createEpicScore(context,music);
+    if(!score)score=createScore(context,music);
     if(nextTime<context.currentTime)nextTime=context.currentTime+.06;
-    const calm=scene==='island'||scene==='gate'||scene==='journal'||scene==='notes'||scene==='guide';
+    // 試聽時播完整版
+    const quiet=scene==='island'||scene==='gate'||scene==='journal'||scene==='notes'||scene==='guide';
+    const calm=quiet&&!document.querySelector('#musicDialog')?.open;
     while(nextTime<context.currentTime+.35){
       score.play(beat++,nextTime,calm);
       nextTime+=score.STEP;
@@ -149,6 +151,7 @@ const voyageAudio=(()=>{
     visibility(){if(document.hidden)stop();else if(context)wake();},
     setScene(value){scene=value;if(value!=='transit')cancelCues();if(value!=='island')stopReward();levels();},
     reward:playReward,
+    changeMusic(){score?.stop();score=null;beat=0;nextTime=0;wake();},
     answer:playAnswer,
     duck(value){ducked=value;levels();},
     ascend(reduced){
