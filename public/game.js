@@ -126,21 +126,12 @@ function sanctuaryScene(moving){
     '<svg class="sanctuary-path" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="stair-edge" d="'+path+'"/><path class="stairs" d="'+path+'"/><path class="stair-open" d="'+open+'"/>'+freshPath+'<path class="stair-flow" d="'+open+'"/></svg>'+
     islands.map(palaceGate).join('')+palaceGate(null,12)+traveler+'</div>';
 }
-function compactSanctuary(moving){
-  const index=moving?transit.from:state.completed;
-  const u=islands[index];
-  const next=islands[index+1]?.palace??'山頂神殿';
-  if(!u)return '<section class="compact-sanctuary"><div><p class="eyebrow">十二格星火全亮</p><h2>山頂神殿</h2><p class="sub">排列十二道星光，完成最後的試煉。</p></div></section>';
-  return '<section class="compact-sanctuary '+(moving?'compact-transit':'')+'" style="--palace-tone:'+u.color+'"><div class="compact-passage"><p class="eyebrow">'+(moving?'宮門星火':'第 '+(index+1)+' 宮')+'</p><div class="compact-temple" aria-hidden="true">'+palaceArt(index)+braziers()+'</div><h2>'+u.palace+'</h2><p class="sub">'+(moving?'通往下一宮的石階正在亮起。':u.relief)+'</p><div class="compact-next"><span aria-hidden="true">✦</span> 下一站 · '+next+'</div>'+(moving?'<div class="compact-walk" aria-hidden="true">'+avatar(state.avatar)+'</div>':'')+'</div></section>';
-}
 function sanctuaryView(moving=false){
   const next=islands[state.completed];
   const destination=next?.palace??'山頂神殿';
   const subtitle=moving?'宮門火盆、石階依序亮起。':
-    next?'從山腳白羊宮出發。每通過一宮，點亮一道星火並開啟下一段石階。':'十二格星火全亮。登上山頂神殿，完成最後的星光排列。';
-  const compact=compactSanctuary(moving);
-  return '<section class="wrap scene moon-sanctuary">'+heading(moving?'沿階而上':'月夜聖域',moving?'前往'+destination:'黃金十二宮',subtitle)+compact+
-    '<details class="sanctuary-overview"><summary>查看完整十二宮</summary></details>'+sanctuaryScene(moving)+
+    next?'直接點地圖上的宮殿就能進入。每通過一宮，就開啟下一段石階。':'十二格星火全亮。登上山頂神殿，完成最後的星光排列。';
+  return '<section class="wrap scene moon-sanctuary">'+heading(moving?'沿階而上':'月夜聖域',moving?'前往'+destination:'黃道十二宮',subtitle)+sanctuaryScene(moving)+
     '<div class="sanctuary-controls"><p class="legend"><strong>暖金</strong> 已通關　<strong>月白</strong> 可挑戰　<strong>灰色</strong> 未解鎖</p><div class="actions" style="margin:0">'+(moving?button('skipClimb','直接抵達','gold'):state.ready?button('resume',next?'挑戰'+destination:'登上山頂神殿','gold'):button('begin','從序章開始','gold'))+'</div></div></section>';
 }
 function portrait(u){
@@ -269,7 +260,7 @@ function summit(){
   return '<section class="wrap scene"><div class="final">'+heading('終章 · 奧林帕斯山頂',done?'夜空重新完整':'修復宙斯的星圖')+
     '<div class="panel guide-owl">'+owl()+'<div><h3>'+ (done?'雅典娜授予旅人證書':'雅典娜的最後委託')+'</h3><p class="sub">'+guideLine+'</p><div class="actions">'+read(guideLine)+'</div></div></div>'+
     roundSky(n,done)+
-    (done?'<section class="cert" id="certificate"><p class="eyebrow">奧林帕斯山 · 雅典娜頒授</p><div class="seal" aria-hidden="true">✦</div><h2>星空旅人證書</h2><p class="name">'+escapeHtml(name())+'</p><p>已通過奧林帕斯黃金十二宮，集齊星光並依黃道傳統順序修復星空地圖。</p><div class="actions">'+button('print','列印證書','gold')+'</div></section><div class="actions">'+navButton('journal','回探索日誌')+navButton('sanctuary','再看十二宮','quiet')+'</div>':
+    (done?'<section class="cert" id="certificate"><p class="eyebrow">奧林帕斯山 · 雅典娜頒授</p><div class="seal" aria-hidden="true">✦</div><h2>星空旅人證書</h2><p class="name">'+escapeHtml(name())+'</p><p>已通過奧林帕斯黃道十二宮，集齊星光並依黃道傳統順序修復星空地圖。</p><div class="actions">'+button('print','列印證書','gold')+'</div></section><div class="actions">'+navButton('journal','回探索日誌')+navButton('sanctuary','再看十二宮','quiet')+'</div>':
     '<div class="panel"><h2 tabindex="-1">星光排列</h2><div class="final-slots" aria-label="依序放置的十二個位置">'+islands.map((u,i)=>'<div class="final-slot '+(i<n?'placed':'')+'"><small>第 '+(i+1)+' 道</small>'+(i<n?'<strong>'+u.name+'</strong>':'<span>尚未放置</span>')+'</div>').join('')+'</div><div class="final-choices" aria-label="可選星光">'+finalOrder.map(i=>'<button class="btn" data-finale="'+i+'" type="button" '+(i<n?'disabled':'')+'>'+islands[i].name+'</button>').join('')+'</div><p class="feedback" id="summitFeedback" role="status">'+(summitHint||'已放回 '+n+' / 12 道星光。')+'</p><div class="actions">'+button('summitClue','查看下一道線索','quiet')+navButton('sanctuary','查看十二宮','quiet')+'</div></div>')+'</div></section>';
 }
 function render(focus=false){
