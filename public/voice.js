@@ -1,0 +1,77 @@
+/* 朗讀：自動挑裝置上最自然的中文語音，可在頁尾「朗讀設定」更換聲音和語速。 */
+const narrator=(()=>{
+  const KEY='heroes-of-the-zodiac-voice';
+  let prefs={name:'',rate:1};
+  try{prefs={...prefs,...JSON.parse(localStorage.getItem(KEY))};}catch{}
+  const synth=window.speechSynthesis;
+
+  // 分數越高越優先：台灣中文 > 其他中文；自然語音 > 舊式合成音
+  function score(v){
+    const lang=v.lang.replace('_','-').toLowerCase();
+    let n=lang==='zh-tw'?100:lang.startsWith('zh-hant')?80:lang==='zh-hk'?20:40;
+    if(/natural|neural/i.test(v.name))n+=60;
+    if(/online|google|siri|premium|enhanced|增強|高品質/i.test(v.name))n+=35;
+    if(/hsiaochen|hsiaoyu|曉臻|曉雨|meijia|mei-jia|美佳/i.test(v.name))n+=15;
+    if(/compact|espeak/i.test(v.name))n-=50;
+    return n;
+  }
+  const voices=()=>(synth?.getVoices()||[]).filter(v=>/^(zh|cmn)/i.test(v.lang)).sort((a,b)=>score(b)-score(a));
+  const chosen=()=>{const list=voices();return list.find(v=>v.name===prefs.name)||list[0]||null;};
+
+  // 一句一句念：停頓自然，長文章也不會念到一半中斷
+  const sentences=text=>(text.match(/[^。！？!?\n]+[。！？!?」』]*/g)||[text]).map(s=>s.trim()).filter(Boolean);
+
+  let current=0,keep=[];
+  function stop(){current++;keep=[];synth?.cancel();voyageAudio.duck(false);}
+  function speak(text){
+    if(!synth){notice('此瀏覽器目前無法朗讀，請閱讀畫面文字。');return;}
+    stop();
+    const turn=current,voice=chosen(),parts=sentences(text);
+    keep=parts.map((part,i)=>{
+      const u=new SpeechSynthesisUtterance(part);
+      if(voice)u.voice=voice;
+      u.lang=voice?.lang||'zh-TW';
+      u.rate=prefs.rate*.95;
+      u.pitch=/natural|neural|online|google/i.test(voice?.name||'')?1:1.06;
+      u.onstart=()=>{if(turn===current)voyageAudio.duck(true);};
+      u.onend=()=>{if(turn===current&&i===parts.length-1)voyageAudio.duck(false);};
+      u.onerror=e=>{
+        if(turn!==current||['canceled','interrupted'].includes(e.error))return;
+        stop();notice('目前無法朗讀，請閱讀畫面文字。');
+      };
+      return u;
+    });
+    keep.forEach(u=>synth.speak(u));
+  }
+
+  // 設定視窗
+  const dialog=document.createElement('dialog');
+  dialog.id='voiceDialog';
+  dialog.setAttribute('aria-labelledby','voiceTitle');
+  dialog.innerHTML='<h2 id="voiceTitle">朗讀設定</h2><label>聲音<select data-id="voice"></select></label>'+
+    '<label>語速<select data-id="rate"><option value="0.8">慢一點</option><option value="1">一般</option><option value="1.2">快一點</option></select></label>'+
+    '<p class="voice-note"></p><div class="actions"><button type="button" class="btn gold" data-id="test">試聽</button><button type="button" class="btn quiet" data-id="close">完成</button></div>';
+  document.body.append(dialog);
+  const $=k=>dialog.querySelector('[data-id="'+k+'"]');
+  function fill(){
+    const list=voices();
+    $('voice').replaceChildren(...(list.length?list.map((v,i)=>new Option(v.name.replace(/^Microsoft /,'')+(i===0?'（推薦）':''),v.name)):[new Option('裝置預設聲音','')]));
+    $('voice').value=chosen()?.name||'';
+    $('rate').value=String(prefs.rate);
+    dialog.querySelector('.voice-note').textContent=list.length?'可選的聲音依裝置而不同。用 Microsoft Edge 通常有最自然的中文語音。':'這個裝置找不到中文語音，可到系統設定安裝，或改用 Microsoft Edge。';
+  }
+  const remember=()=>{
+    prefs={name:$('voice').value,rate:Number($('rate').value)};
+    try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch{}
+  };
+  $('voice').onchange=$('rate').onchange=remember;
+  $('test').onclick=()=>{remember();speak('你好，我是雅典娜的貓頭鷹。燃起你的勇氣，一起尋回十二道星光吧！');};
+  $('close').onclick=()=>{stop();dialog.close();};
+  synth?.addEventListener?.('voiceschanged',()=>{if(dialog.open)fill();});
+
+  const entry=Object.assign(document.createElement('button'),{type:'button',className:'utility',id:'voiceSetting',textContent:'◖ 朗讀設定'});
+  document.querySelector('#requestReset').before(entry);
+  entry.onclick=()=>{fill();dialog.showModal();};
+  voices();
+  return {speak,stop,voices};
+})();

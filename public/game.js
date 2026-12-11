@@ -66,30 +66,9 @@ const templeIcon='<svg class="temple-icon" viewBox="0 0 48 36" aria-hidden="true
 const labels=['抵達','神話對話','觀察星空','星圖謎題','尋回星光'];
 let page='home',introStep=0,current=0,chapter=null,replay=false,transit=null,climbTimer=null,suspendedPage=null,notedIsland=0;
 let islandHint='',summitHint='';
-let lastSpeech;
-function stopReading(){
-  const utterance=lastSpeech;
-  lastSpeech=null;
-  if(utterance)window.speechSynthesis?.cancel();
-  voyageAudio.duck(false);
-}
-function say(s){
-  if(!window.speechSynthesis){notice('此瀏覽器目前無法朗讀，請閱讀畫面文字。');return;}
-  stopReading();
-  const speech=new SpeechSynthesisUtterance(s);
-  lastSpeech=speech;
-  speech.lang='zh-TW';speech.rate=.91;
-  const voices=window.speechSynthesis.getVoices();
-  speech.voice=voices.find(v=>/^zh[-_]tw$/i.test(v.lang))||voices.find(v=>/^zh/i.test(v.lang))||null;
-  speech.onstart=()=>{if(lastSpeech===speech)voyageAudio.duck(true);};
-  speech.onend=()=>{if(lastSpeech===speech){lastSpeech=null;voyageAudio.duck(false);}};
-  speech.onerror=e=>{
-    if(lastSpeech!==speech)return;
-    lastSpeech=null;voyageAudio.duck(false);
-    if(!['canceled','interrupted'].includes(e.error))notice('目前無法朗讀，請閱讀畫面文字。');
-  };
-  window.speechSynthesis.speak(speech);
-}
+// 朗讀的實作在 voice.js
+function stopReading(){narrator.stop();}
+function say(s){narrator.speak(s);}
 function announce(s){live.textContent=s;}
 function show(newPage){
   clearTimeout(climbTimer);
@@ -106,8 +85,7 @@ function homeView(){
     '<div class="wrap home-strip"><article><em aria-hidden="true">⌖</em><div><b>登上十二座宮殿</b><span>依傳統黃道順序逐宮解謎。</span></div></article><article><em aria-hidden="true">✧</em><div><b>讀懂星圖</b><span>聽神話、連星星、辨認亮星。</span></div></article><article><em aria-hidden="true">❖</em><div><b>重建整片夜空</b><span>將星光送回奧林帕斯山。</span></div></article></div>';
 }
 function avatar(n){
-  const a=voyage.avatars[n];
-  return '<span class="avatar-art" aria-hidden="true" style="--cloth:'+a.cloth+';--trim:'+a.trim+'" data-mark="'+a.mark+'"></span>';
+  return '<span class="avatar-art hero" aria-hidden="true">'+heroSvg(n)+'</span>';
 }
 function introView(){
   const [title,copy]=voyage.intro[introStep];
@@ -380,7 +358,12 @@ function nextPuzzle(){
   if(!chapter.work.done)return;
   if(chapter.puzzle===2){
     stage(4,'.reward h2');announce('三道謎題已解開，可以領取星光。');
-    playStarSound(true);
+    const board=document.querySelector('.reveal-board');
+    cosmosBurst(islands[current],()=>{
+      if(!board?.isConnected)return;
+      board.replaceWith(board.cloneNode(true));
+      playStarSound(true);
+    });
     if(!state.audio)notice('想聽過關音效，請點右上角的「靜音中」開啟聲音。');
     return;
   }
