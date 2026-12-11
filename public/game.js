@@ -90,7 +90,7 @@ function avatar(n){
 function introView(){
   const [title,copy]=voyage.intro[introStep];
   const end=introStep===3;
-  return '<section class="wrap scene"><div class="panel scene-card intro-grid"><figure class="temple-frame intro-art '+(['','stars-back','mountain-art','mountain-art'][introStep])+'">'+(introStep===1?owl():introStep===3?'<span class="intro-compass" aria-hidden="true">✥</span>':'')+'<figcaption>'+['星空地圖碎裂','雅典娜的委託','奧林帕斯十二宮','領取星象羅盤'][introStep]+'</figcaption></figure><div class="intro-body"><p class="eyebrow">序章 · '+(introStep+1)+' / 4</p><h1 tabindex="-1">'+title+'</h1><p>'+copy+'</p>'+
+  return '<section class="wrap scene"><div class="panel scene-card intro-grid"><figure class="temple-frame intro-art '+(['','stars-back','mountain-art','mountain-art'][introStep])+'">'+(introStep===1?owl():introStep===3?brassCompass():'')+'<figcaption>'+['星空地圖碎裂','雅典娜的委託','奧林帕斯十二宮','領取星象羅盤'][introStep]+'</figcaption></figure><div class="intro-body"><p class="eyebrow">序章 · '+(introStep+1)+' / 4</p><h1 tabindex="-1">'+title+'</h1><p>'+copy+'</p>'+
     (end?'<div><label for="travelerName">旅人名字</label><input id="travelerName" maxlength="22" autocomplete="off" placeholder="星空旅人" value="'+escapeHtml(state.name)+'"></div><div><h3>選擇旅人外觀</h3><div class="avatars" aria-label="三種旅人外觀">'+voyage.avatars.map((a,i)=>'<button class="avatar" type="button" data-avatar="'+i+'" aria-pressed="'+(state.avatar===i)+'">'+avatar(i)+a.name+'</button>').join('')+'</div></div><p class="kit">已備妥：星象羅盤</p>':'')+
     '<div class="actions">'+(end?button('launch','領取羅盤並登山','gold'):button('forward','下一幕','gold')+button('skip','跳至旅人設定','quiet'))+(introStep?button('backIntro','上一幕','quiet'):'')+read(copy)+'</div></div></div></section>';
 }
@@ -115,15 +115,15 @@ function palaceGate(u,i){
     '<span class="gate-temple'+(i===12?' summit':'')+'" aria-hidden="true">'+palaceArt(i)+braziers()+'</span><span class="gate-label">'+label+'</span></button>';
 }
 function sanctuaryScene(moving){
-  const path=voyage.ascent.map(([x,y])=>x+','+y).join(' ');
+  const path=stairPath(voyage.ascent);
   const last=state.completed+(moving?0:1);
-  const open=voyage.ascent.slice(0,last).map(([x,y])=>x+','+y).join(' ');
+  const open=stairPath(voyage.ascent.slice(0,last));
   const from=transit?.from??state.completed,to=transit?.to??from;
   const [x1,y1]=voyage.ascent[from],[x2,y2]=voyage.ascent[to];
-  const freshPath=moving?'<polyline class="stair-open stair-new" points="'+x1+','+y1+' '+x2+','+y2+'"/>':'';
+  const freshPath=moving?'<path class="stair-open stair-new" d="'+stairPath([[x1,y1],[x2,y2]],from)+'"/>':'';
   const traveler=moving?'<span class="climb-marker" style="--from-x:'+x1+'%;--from-y:'+y1+'%;--to-x:'+x2+'%;--to-y:'+y2+'%" aria-hidden="true">'+avatar(state.avatar)+'</span>':'';
   return '<div class="sanctuary '+(moving?'sanctuary-transit':'')+'" aria-label="奧林帕斯山石階，依黃道順序連接十二座宮殿">'+
-    '<svg class="sanctuary-path" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline class="stair-edge" points="'+path+'"/><polyline class="stairs" points="'+path+'"/><polyline class="stair-open" points="'+open+'"/>'+freshPath+'</svg>'+
+    '<svg class="sanctuary-path" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="stair-edge" d="'+path+'"/><path class="stairs" d="'+path+'"/><path class="stair-open" d="'+open+'"/>'+freshPath+'<path class="stair-flow" d="'+open+'"/></svg>'+
     islands.map(palaceGate).join('')+palaceGate(null,12)+traveler+'</div>';
 }
 function compactSanctuary(moving){

@@ -1,0 +1,28 @@
+/* ── 黃銅羅盤 ── */
+.intro-art .intro-compass{display:block;width:clamp(190px,30vw,330px);height:auto;max-width:82%;max-height:none;aspect-ratio:1;background:none;border:0;border-radius:50%;filter:drop-shadow(0 12px 18px #000b) drop-shadow(0 0 22px #ffc96655)}
+.intro-compass svg{display:block;width:100%;height:100%}
+.compass-needle{transform-origin:200px 200px;animation:needle-seek 6s ease-in-out infinite}
+@keyframes needle-seek{0%{rotate:-32deg}18%{rotate:22deg}34%{rotate:-12deg}50%{rotate:7deg}66%,82%{rotate:0deg}100%{rotate:-32deg}}
+
+/* ── 彎曲石階 ── */
+.sanctuary .sanctuary-path path{fill:none;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.sanctuary .sanctuary-path .stair-edge{stroke:#0a0e18;stroke-width:17;stroke-linecap:round;opacity:.72}
+.sanctuary .sanctuary-path .stairs{stroke:#9aa3b5;stroke-width:11;stroke-linecap:butt;stroke-dasharray:4 3;opacity:.8}
+.sanctuary .sanctuary-path .stair-open{stroke:#ffd180;stroke-width:11;stroke-linecap:butt;stroke-dasharray:4 3;opacity:1;filter:drop-shadow(0 0 5px #ffa726)}
+.sanctuary .sanctuary-path .stair-flow{stroke:#fffbe8;stroke-width:5;stroke-linecap:round;stroke-dasharray:2 70;filter:drop-shadow(0 0 5px #fff3c4);animation:stair-flow 3s linear infinite}
+@keyframes stair-flow{to{stroke-dashoffset:-144}}
+
+/* ── 電腦版地圖：按鈕放到標題右邊，不蓋住宮殿 ── */
+@media(min-width:701px){
+  .scene.moon-sanctuary{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:start;column-gap:18px;padding-top:10px}
+  .moon-sanctuary>*{grid-column:1/-1;min-width:0}
+  .moon-sanctuary>.head{grid-column:1;grid-row:1;margin:0 0 8px}
+  .moon-sanctuary>.head .eyebrow{margin:0}
+  .moon-sanctuary>.head h1{margin-block:0;line-height:1.25}
+  .moon-sanctuary>.head p:last-child{margin-block:0;font-size:.92rem}
+  .moon-sanctuary>.sanctuary-controls{grid-column:2;grid-row:1;position:static;align-self:center;flex-direction:column-reverse;align-items:flex-end;gap:6px;margin:0;padding:0;border:0;background:none;box-shadow:none}
+  .moon-sanctuary>.sanctuary-controls .legend{font-size:.85rem}
+  .moon-sanctuary .sanctuary{height:clamp(440px,calc(100vh - 225px),730px)}
+}
+
+@media(prefers-reduced-motion:reduce){.compass-needle{animation:none}.sanctuary .sanctuary-path .stair-flow{display:none}}
