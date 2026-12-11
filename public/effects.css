@@ -155,3 +155,6 @@ html.calm .shrine .ring,html.calm .shrine .spark,html.calm .btn.gold::after{disp
 .moon-sanctuary .fire-igniting .fire-cup{animation:stairs-unveiled .15s .22s both}
 .moon-sanctuary .clock-previous{animation:clock-old .05s .32s both}
 .moon-sanctuary .clock-updating{animation:stairs-unveiled .07s .32s both}
+
+/* 射手座：亮星名稱放在左邊，才不會蓋住弓下端的星 */
+.night-board[aria-label^="射手座"] .point.bright i{top:12px;left:auto;right:36px;translate:0}
