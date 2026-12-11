@@ -1,14 +1,14 @@
 /* 配樂（全部原創，由瀏覽器即時合成）與「選配樂」視窗。
    calm：在宮殿裡聽故事、解謎時，每首都只留輕柔的部分，不干擾思考。 */
 const MUSIC_STYLES=[
+  {id:'lyre',name:'神殿豎琴',note:'古希臘風的豎琴和笛子'},
   {id:'epic',name:'史詩熱血',note:'戰鼓和號角，像要出征'},
   {id:'march',name:'勇者進行曲',note:'明亮開朗，邊走邊哼'},
-  {id:'lyre',name:'神殿豎琴',note:'古希臘風的豎琴和笛子'},
   {id:'pixel',name:'像素冒險',note:'電動遊戲的跳躍感'},
   {id:'gentle',name:'星夜輕音',note:'原本的柔和版，最安靜'}
 ];
 const MUSIC_KEY='heroes-of-the-zodiac-music';
-let musicChoice='epic';
+let musicChoice='lyre'; // 預設：神殿豎琴
 try{
   const saved=localStorage.getItem(MUSIC_KEY);
   if(MUSIC_STYLES.some(s=>s.id===saved))musicChoice=saved;
