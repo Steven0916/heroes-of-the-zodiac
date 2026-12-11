@@ -81,24 +81,24 @@ function dome(date,time,season){
     const {alt,az}=horizon(ra,dec,days),r=R*(90-alt)/90;
     return {alt,x:200-Math.sin(rad(az))*r,y:200-Math.cos(rad(az))*r};
   };
-  const path=c=>skyDecor.linesOf(c).map(line=>{
+  const path=c=>c.lines.map(line=>{
     const pts=line.map(([a,d])=>place(a,d));
     return pts.slice(1).map((p,i)=>pts[i].alt>0&&p.alt>0?'M'+n(pts[i].x)+' '+n(pts[i].y)+'L'+n(p.x)+' '+n(p.y):'').join('');
   }).join('');
   let lines='',labels='';
   for(const c of skyData.lines){
     const z=ZODIAC.indexOf(c.id),d=path(c);
-    if(d)lines+=(z<0?'':'<path class="con-glow" d="'+d+'"/>')+'<path class="'+(z<0?'con':'con zodiac')+'" d="'+d+'"/>';
+    if(d)lines+='<path class="'+(z<0?'con':'con zodiac')+'" d="'+d+'"/>';
     const name=z<0?OTHERS[c.id]:islands[z].name;
     if(!name)continue;
     const p=place(...c.at);
     if(p.alt>(z<0?15:6))labels+='<text class="'+(z<0?'con-name':'zodiac-name')+'" x="'+n(p.x)+'" y="'+n(p.y)+'" text-anchor="middle">'+name+'</text>';
   }
-  const stars=skyData.stars.map(([a,d,mag,bv],i)=>{
+  const stars=skyData.stars.map(([a,d,mag,bv])=>{
     const p=place(a,d);
     if(p.alt<=0)return '';
     const color=bv<0?'#cfe0ff':bv>1.2?'#ffc9a0':bv>.7?'#ffedc4':'#ffffff';
-    return skyDecor.shine(p,mag,bv,i)+'<circle cx="'+n(p.x)+'" cy="'+n(p.y)+'" r="'+n(Math.max(.55,(5-mag)*.62))+'" fill="'+color+'" opacity="'+(mag<3?1:.72)+'"/>';
+    return '<circle cx="'+n(p.x)+'" cy="'+n(p.y)+'" r="'+n(Math.max(.55,(5-mag)*.62))+'" fill="'+color+'" opacity="'+(mag<3?1:.72)+'"/>';
   }).join('');
   const names=NAMED.map(([a,d,name])=>{
     const p=place(a,d);
@@ -117,9 +117,9 @@ function dome(date,time,season){
   const moonDrawn=!season&&m.alt>0&&Math.abs(moon.phase-180)<165?moonShape(+n(m.x),+n(m.y),9,moon.phase)+'<text class="star-name" x="'+n(m.x)+'" y="'+n(m.y+21)+'" text-anchor="middle">月亮</text>':'';
   const compass=[['北',200,11],['南',200,399],['東',7,205],['西',393,205]];
   return '<svg class="sky-dome" viewBox="-4 -4 408 412" role="img" aria-label="依真實星表繪製的星盤，圓心是頭頂，圓周是地平線。可以拖曳轉動">'+
-    '<defs>'+skyDecor.defs+'</defs>'+
-    '<g class="dome-turn"><circle class="dome-bg" cx="200" cy="200" r="'+R+'"/>'+skyDecor.back(place,R)+'<circle class="dome-ring" cx="200" cy="200" r="'+R*2/3+'"/><circle class="dome-ring" cx="200" cy="200" r="'+R/3+'"/>'+
-    '<path class="dome-zenith" d="M195 200H205M200 195V205"/>'+lines+guide+stars+skyDecor.rim(R)+labels+names+moonDrawn+
+    '<defs><radialGradient id="domeSky"><stop offset="0" stop-color="#07102a"/><stop offset=".75" stop-color="#0c1a3c"/><stop offset="1" stop-color="#1f3560"/></radialGradient></defs>'+
+    '<g class="dome-turn"><circle class="dome-bg" cx="200" cy="200" r="'+R+'"/><circle class="dome-ring" cx="200" cy="200" r="'+R*2/3+'"/><circle class="dome-ring" cx="200" cy="200" r="'+R/3+'"/>'+
+    '<path class="dome-zenith" d="M195 200H205M200 195V205"/>'+lines+guide+stars+labels+names+moonDrawn+
     compass.map(([t,x,y])=>'<text class="dome-dir" x="'+x+'" y="'+y+'" text-anchor="middle">'+t+'</text>').join('')+'</g></svg>'+
     '<div class="dome-tools"><button type="button" class="btn" data-zoom="out" aria-label="縮小星盤">－ 縮小</button><span class="dome-level" aria-live="polite">100%</span><button type="button" class="btn" data-zoom="in" aria-label="放大星盤">＋ 放大</button></div>'+
     '<div class="dome-tools"><button type="button" class="btn" data-turn="-45" aria-label="星盤向左轉">↺ 左轉</button><button type="button" class="btn" data-turn="45" aria-label="星盤向右轉">右轉 ↻</button><button type="button" class="btn quiet" data-turn="reset">重置視角</button></div>'+

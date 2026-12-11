@@ -195,7 +195,7 @@ function spaceDots(){
 }
 function starBoard(u){
   const [x,y]=u.points[u.bright];
-  return '<div class="night-board" aria-label="'+u.name+'的星圖，代表亮星是'+u.star+'">'+spaceDots()+figureSketch(u)+'<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+chartLines(u,()=>true)+'</svg>'+chartDots(u,i=>i!==u.bright)+'<span class="point bright" style="left:'+x+'%;top:'+y+'%" aria-hidden="true">'+starGlyph(u,u.bright)+'<i>'+u.star+'</i></span></div>';
+  return '<div class="night-board" aria-label="'+u.name+'的星圖，代表亮星是'+u.star+'">'+spaceDots()+'<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+chartLines(u,()=>true)+'</svg>'+chartDots(u,i=>i!==u.bright)+'<span class="point bright" style="left:'+x+'%;top:'+y+'%" aria-hidden="true">'+starGlyph(u,u.bright)+'<i>'+u.star+'</i></span></div>';
 }
 function starFacts(u){
   return '<dl class="learn-facts"><div><dt>最佳觀測時節</dt><dd>'+u.season+'，以臺灣附近的晚間觀測為例。</dd></div><div><dt>天空中的位置</dt><dd>'+u.position+'</dd></div><div><dt>代表亮星</dt><dd>'+u.star+'（<span lang="en">'+u.starLatin+'</span>）</dd></div></dl>';
