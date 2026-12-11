@@ -55,7 +55,7 @@ function puzzleFor(u,index){
   if(type==='identify'){
     const target=u.i<4?u:islands[u.i-2],pool=[target,u,...islands.slice(0,u.i+1).reverse()];
     const options=mix([...new Set(pool)].slice(0,3).map(v=>v.name),seed);
-    return {type,u,target,prompt:'這一張星點圖屬於哪個星座？',options,answer:options.indexOf(target.name),hint:skyClues[target.i],explain:'這是'+target.name+'的簡化星圖。'+target.clue+' 代表亮星是'+target.star+'。'};
+    return {type,u,target,prompt:'這一張星點圖屬於哪個星座？',options,answer:options.indexOf(target.name),hint:skyClues[target.i],explain:'這是'+target.name+'的星圖。'+target.clue+' 代表亮星是'+target.star+'。'};
   }
   const amount=u.i-1;
   const route=[...mix(islands.slice(0,u.i),seed).slice(0,amount-1),u].sort((a,b)=>a.i-b.i);
@@ -116,15 +116,20 @@ function chartLines(u,visible){
     return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="#dfb87a" stroke-width="2" vector-effect="non-scaling-stroke"/>';
   }).join('');
 }
+// 越亮的星（視星等越小）畫得越大
+function starGlyph(u,i){
+  const size=Math.max(.65,Math.min(1.35,1.45-(u.mags[i]-.8)*.19));
+  return '<span class="glyph" style="scale:'+size.toFixed(2)+'">✦</span>';
+}
 function chartDots(u,visible=()=>true,numbered=false){
-  return u.points.map(([x,y],i)=>visible(i)?'<span class="point" aria-hidden="true" style="left:'+x+'%;top:'+y+'%">✦'+(numbered?'<small>'+(i+1)+'</small>':'')+'</span>':'').join('');
+  return u.points.map(([x,y],i)=>visible(i)?'<span class="point" aria-hidden="true" style="left:'+x+'%;top:'+y+'%">'+starGlyph(u,i)+(numbered?'<small>'+(i+1)+'</small>':'')+'</span>':'').join('');
 }
 function puzzleChart(u,text,visible=()=>true){
   return '<div class="night-board compact" role="img" aria-label="'+text+'">'+spaceDots()+'<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+chartLines(u,visible)+'</svg>'+chartDots(u,visible)+'</div>';
 }
 function connectView(q,w){
-  return '<div class="night-board" id="board" aria-label="有編號的星圖">'+spaceDots()+'<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+chartLines(q.u,i=>i<w.step)+'</svg>'+
-    q.u.points.map(([x,y],i)=>'<button type="button" class="point '+(i<w.step?'done':'')+'" style="left:'+x+'%;top:'+y+'%" data-pick="'+i+'" aria-label="第 '+(i+1)+' 顆星" '+(i<w.step?'aria-disabled="true"':'')+'><span aria-hidden="true">✦</span><small aria-hidden="true">'+(i+1)+'</small></button>').join('')+'</div>';
+  return '<div class="night-board connect" id="board" aria-label="有編號的星圖">'+spaceDots()+'<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+chartLines(q.u,i=>i<w.step)+'</svg>'+
+    q.u.points.map(([x,y],i)=>'<button type="button" class="point '+(i<w.step?'done':'')+'" style="left:'+x+'%;top:'+y+'%;z-index:'+(q.u.points.length-i)+'" data-pick="'+i+'" aria-label="第 '+(i+1)+' 顆星" '+(i<w.step?'aria-disabled="true"':'')+'><span aria-hidden="true">'+starGlyph(q.u,i)+'</span><small aria-hidden="true">'+(i+1)+'</small></button>').join('')+'</div>';
 }
 function fillView(q,w){
   const hidden=new Set(q.targets.slice(w.step)),visible=i=>!hidden.has(i);
@@ -152,7 +157,7 @@ function puzzlePanel(u,chapter,feedback){
   }else{
     const layout={connect:connectView,fill:fillView,order:orderView}[q.type];
     const choices='<div class="choices">'+(q.options??[]).map((s,i)=>'<button class="btn" type="button" data-pick="'+i+'">'+escapeHtml(s)+'</button>').join('')+'</div>';
-    body=(layout?layout(q,w):(q.target?puzzleChart(q.target,'辨識用的簡化星圖'):'')+choices)+
+    body=(layout?layout(q,w):(q.target?puzzleChart(q.target,'辨識用的星圖'):'')+choices)+
       '<p class="feedback" id="islandFeedback" role="status">'+(feedback||(w.hints?hintFor(q,w,w.hints):''))+'</p><div class="actions">'+button('puzzleHint',w.hints===0?'貓頭鷹提示 · 看方向':w.hints===1?'貓頭鷹提示 · 縮小範圍':'重看提示','quiet')+read(puzzleSpeech(q,w))+(q.type==='myth'?button('reviewStory','複習神話','quiet'):button('review','複習星空筆記','quiet'))+'</div>';
   }
   return '<section class="panel" id="puzzle"><p class="eyebrow">第 '+(chapter.puzzle+1)+' / 3 關 · '+puzzleNames[q.type]+'</p><h2 tabindex="-1">'+q.prompt+'</h2>'+body+'</section>';

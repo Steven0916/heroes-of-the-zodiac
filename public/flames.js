@@ -1,4 +1,5 @@
 /* 首頁「奧林帕斯山 · 風暴之夜」的動畫：神殿時鐘的藍色火焰、兩側不定時的閃電。
+   每通過一宮點燃一簇火焰，從鐘面上的牡羊座開始順時針排列。
    在背景圖上疊一層畫布，用粒子模擬火舌，沿著圖上的閃電描出亮光。系統設定「減少動態效果」時不播放。 */
 (()=>{
   // 以下座標都是 temple.webp（768×1024）上的像素位置
@@ -22,6 +23,8 @@
       [[629,507],[618,510],[603,514],[598,523],[584,531]]
     ]
   ];
+  // 記住上次看到幾簇，新點燃的那幾簇才播放點火效果
+  const SEEN='heroes-of-the-zodiac-flames';
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
   const random=(min,max)=>min+Math.random()*(max-min);
 
@@ -67,7 +70,20 @@
     canvas.setAttribute('aria-hidden','true');
     figure.prepend(canvas);
     const g=canvas.getContext('2d');
-    const flames=FLAMES.map(([x,y])=>({x,y,phase:random(0,100),wait:0,particles:[]}));
+    // FLAMES[1] 在牡羊座旁，依序往後就是黃道順序
+    const lit=Math.max(0,Math.min(12,state.completed));
+    let seen=lit;
+    try{
+      seen=Math.min(lit,Number(localStorage.getItem(SEEN))||0);
+      localStorage.setItem(SEEN,lit);
+    }catch{}
+    const born=performance.now()/1000;
+    const flames=Array.from({length:lit},(_,i)=>{
+      const [x,y]=FLAMES[(i+1)%12];
+      const igniteAt=i<seen||reduced.matches?0:born+.8+(i-seen)*.45;
+      return {x,y,igniteAt,phase:random(0,100),wait:0,particles:[]};
+    });
+    figure.setAttribute('aria-label','雷雲籠罩的古希臘星空神殿，星象盤上已點燃 '+lit+' / 12 道星火');
     const sparks=[];
     let strike=null;
     let last=0,width=0,height=0,view={scale:1,x:0,y:0};
@@ -116,8 +132,12 @@
 
     function frame(now){
       if(!canvas.isConnected)return;
-      requestAnimationFrame(frame);
-      const dt=Math.min((now-last)/1000,.05),t=now/1000;
+      if(!reduced.matches)requestAnimationFrame(frame);
+      paint(Math.min((now-last)/1000,.05),now);
+    }
+
+    function paint(dt,now){
+      const t=now/1000;
       last=now;
       if(figure.clientWidth!==width||figure.clientHeight!==height)fit();
       g.setTransform(1,0,0,1,0,0);
@@ -125,13 +145,18 @@
       g.setTransform(view.scale,0,0,view.scale,view.x,view.y);
       g.globalCompositeOperation='lighter';
 
-      lightning(t);
+      if(!reduced.matches)lightning(t);
       // 整個鐘面映著火光，緩緩起伏
-      draw(halo,CLOCK.x,CLOCK.y,CLOCK.r*3,CLOCK.r*3,.2+.07*Math.sin(t*1.7)+.04*Math.sin(t*4.3));
+      const burning=flames.filter(f=>t>=f.igniteAt).length;
+      if(burning)draw(halo,CLOCK.x,CLOCK.y,CLOCK.r*3,CLOCK.r*3,(.2+.07*Math.sin(t*1.7)+.04*Math.sin(t*4.3))*burning/12);
       // 風：所有火焰一起偏向同一邊
       const wind=Math.sin(t*.8)*5+Math.sin(t*2.1)*2.5;
 
       for(const f of flames){
+        if(t<f.igniteAt)continue;
+        // 剛點燃時爆出一圈亮光
+        const fresh=f.igniteAt?Math.max(0,1-(t-f.igniteAt)/1.2):0;
+        if(fresh)draw(halo,f.x,f.y-4,60+90*(1-fresh),60+90*(1-fresh),fresh);
         const flicker=.78+.13*Math.sin(t*11+f.phase)+.09*Math.sin(t*23+f.phase*2.7);
         draw(halo,f.x,f.y-4,46*flicker,50*flicker,.75*flicker);
 
@@ -173,12 +198,27 @@
       }
     }
     fit();
+    if(reduced.matches){
+      // 減少動態效果：只畫一張靜止的火焰
+      const once=()=>{
+        flames.forEach(f=>f.particles.length=0);
+        fit();
+        const base=performance.now();
+        for(let i=0;i<30;i++){
+          g.setTransform(1,0,0,1,0,0);
+          paint(.03,base+i*30);
+        }
+      };
+      once();
+      new ResizeObserver(once).observe(figure);
+      return;
+    }
     requestAnimationFrame(now=>{last=now;frame(now);});
   }
 
   function mount(){
     const figure=document.querySelector('.hero .temple-frame');
-    if(figure&&!reduced.matches)start(figure);
+    if(figure)start(figure);
   }
   document.addEventListener('zodiac:rendered',mount);
   mount();

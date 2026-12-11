@@ -18,6 +18,7 @@
 | 想改什麼 | 檔案 |
 | --- | --- |
 | 故事、題目、星座資料 | `public/catalog.js`、`public/voyage-data.js`、`public/puzzles.js` |
+| 星圖（實際天文座標） | `public/star-data.js` |
 | 遊戲流程 | `public/game.js`、`public/systems.js` |
 | 外觀、圖片 | `public/style.css`、`public/*.webp` |
 | 班級登入與雲端同步 | `public/cloud.js` |

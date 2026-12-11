@@ -28,3 +28,26 @@
 @media(max-width:700px){.compact-sanctuary{grid-template-columns:minmax(0,1fr)}}
 /* 首頁神殿時鐘火焰 */
 .flame-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen}
+
+/* 星圖固定 4:3，星座形狀才不會被拉寬或壓扁 */
+.night-board,.night-board.compact,.fill-grid .night-board{height:auto;aspect-ratio:4/3;width:100%;max-width:500px;margin-inline:auto}
+.night-board.compact{max-width:340px}
+.glyph{display:inline-block}
+.night-board.connect .point{width:34px;height:34px}
+.night-board.connect .point small{top:22px;left:25px}
+@media(max-width:700px){.fill-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* 寫實宮殿 */
+.gate-temple,.palace-gate.locked .gate-temple,.palace-gate.done .gate-temple,.palace-gate.next .gate-temple{width:96px;height:72px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;filter:none;opacity:1}
+.gate-temple.summit{width:124px;height:93px}
+.palace-art{position:absolute;inset:0;background:url("palaces.webp") var(--kind) 0/500% 100% no-repeat;filter:drop-shadow(0 4px 5px #000c)}
+.palace-art.flip{transform:scaleX(-1)}
+.palace-sign{position:absolute;right:-4px;bottom:-2px;width:27px;height:27px;border-radius:50%;border:1px solid #e3c187;background:#0a0503 var(--sprites) var(--ax) var(--ay)/400% 300%;box-shadow:0 2px 5px #000b}
+.palace-gate.locked .palace-art{filter:grayscale(.9) brightness(.55) drop-shadow(0 4px 5px #000c)}
+.palace-gate.locked .palace-sign{filter:grayscale(1) brightness(.7)}
+.palace-gate.done .palace-art{filter:brightness(1.1) saturate(1.15) drop-shadow(0 0 9px #ffad4acc)}
+.palace-gate.next .palace-art{filter:brightness(1.05) drop-shadow(0 0 4px #cfe6ff) drop-shadow(0 0 12px #6fb4ff)}
+.gate-braziers i{top:auto;bottom:8px;left:2px;z-index:1}
+.gate-braziers i+i{left:auto;right:26px}
+@media(max-width:700px){.gate-temple,.palace-gate.locked .gate-temple,.palace-gate.done .gate-temple,.palace-gate.next .gate-temple{width:64px;height:48px}.gate-temple.summit{width:80px;height:60px}.palace-sign{width:20px;height:20px}
+.compact-temple{width:128px;height:96px}}

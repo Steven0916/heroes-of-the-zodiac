@@ -119,6 +119,13 @@ function introView(){
 function braziers(){
   return '<span class="gate-braziers" aria-hidden="true"><i></i><i></i></span>';
 }
+// 宮殿外觀：palaces.webp 裡有 5 座神殿，輪流使用並左右翻轉做出變化
+const palaceLooks=[[0,0],[1,0],[2,0],[3,0],[0,1],[1,1],[2,1],[3,1],[0,0],[1,0],[2,0],[3,1],[4,0]];
+function palaceArt(i){
+  const [kind,flip]=palaceLooks[i];
+  const sign=i<12?'<span class="palace-sign" style="--ax:'+((i%4)*100/3)+'%;--ay:'+(Math.floor(i/4)*50)+'%"></span>':'';
+  return '<span class="palace-art'+(flip?' flip':'')+'" style="--kind:'+(kind*25)+'%"></span>'+sign;
+}
 function palaceGate(u,i){
   const [x,y]=voyage.ascent[i];
   const done=i<state.completed,locked=i>state.completed;
@@ -127,7 +134,7 @@ function palaceGate(u,i){
   const accessible=(u?label+'（'+u.name+'）':label)+'，'+status;
   const cue=transit?.from===i?' lighting':transit?.to===i?' approach':'';
   return '<button type="button" class="palace-gate '+(done?'done':locked?'locked':'next')+cue+'" style="--gate-x:'+x+'%;--gate-y:'+y+'%;--accent:'+(u?.color||'#f0d197')+'" data-island="'+i+'" aria-label="'+accessible+'" '+(locked||page==='transit'?'disabled':'')+'>'+
-    '<span class="gate-temple" aria-hidden="true">'+templeIcon+braziers()+'</span><span class="gate-label">'+label+'</span></button>';
+    '<span class="gate-temple'+(i===12?' summit':'')+'" aria-hidden="true">'+palaceArt(i)+braziers()+'</span><span class="gate-label">'+label+'</span></button>';
 }
 function sanctuaryScene(moving){
   const path=voyage.ascent.map(([x,y])=>x+','+y).join(' ');
@@ -146,7 +153,7 @@ function compactSanctuary(moving){
   const u=islands[index];
   const next=islands[index+1]?.palace??'山頂神殿';
   if(!u)return '<section class="compact-sanctuary"><div><p class="eyebrow">十二格星火全亮</p><h2>山頂神殿</h2><p class="sub">排列十二道星光，完成最後的試煉。</p></div></section>';
-  return '<section class="compact-sanctuary '+(moving?'compact-transit':'')+'" style="--palace-tone:'+u.color+'"><div class="compact-passage"><p class="eyebrow">'+(moving?'宮門星火':'第 '+(index+1)+' 宮')+'</p><div class="compact-temple" aria-hidden="true">'+templeIcon+braziers()+'</div><h2>'+u.palace+'</h2><p class="sub">'+(moving?'通往下一宮的石階正在亮起。':u.relief)+'</p><div class="compact-next"><span aria-hidden="true">✦</span> 下一站 · '+next+'</div>'+(moving?'<div class="compact-walk" aria-hidden="true">'+avatar(state.avatar)+'</div>':'')+'</div></section>';
+  return '<section class="compact-sanctuary '+(moving?'compact-transit':'')+'" style="--palace-tone:'+u.color+'"><div class="compact-passage"><p class="eyebrow">'+(moving?'宮門星火':'第 '+(index+1)+' 宮')+'</p><div class="compact-temple" aria-hidden="true">'+palaceArt(index)+braziers()+'</div><h2>'+u.palace+'</h2><p class="sub">'+(moving?'通往下一宮的石階正在亮起。':u.relief)+'</p><div class="compact-next"><span aria-hidden="true">✦</span> 下一站 · '+next+'</div>'+(moving?'<div class="compact-walk" aria-hidden="true">'+avatar(state.avatar)+'</div>':'')+'</div></section>';
 }
 function sanctuaryView(moving=false){
   const next=islands[state.completed];
@@ -182,7 +189,7 @@ function spaceDots(){
 }
 function starBoard(u){
   const [x,y]=u.points[u.bright];
-  return '<div class="night-board" aria-label="'+u.name+'的簡化星圖，代表亮星是'+u.star+'">'+spaceDots()+'<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+chartLines(u,()=>true)+'</svg>'+chartDots(u,i=>i!==u.bright)+'<span class="point bright" style="left:'+x+'%;top:'+y+'%" aria-hidden="true">✦<i>'+u.star+'</i></span></div>';
+  return '<div class="night-board" aria-label="'+u.name+'的星圖，代表亮星是'+u.star+'">'+spaceDots()+'<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+chartLines(u,()=>true)+'</svg>'+chartDots(u,i=>i!==u.bright)+'<span class="point bright" style="left:'+x+'%;top:'+y+'%" aria-hidden="true">✦<i>'+u.star+'</i></span></div>';
 }
 function starFacts(u){
   return '<dl class="learn-facts"><div><dt>最佳觀測時節</dt><dd>'+u.season+'，以臺灣附近的晚間觀測為例。</dd></div><div><dt>天空中的位置</dt><dd>'+u.position+'</dd></div><div><dt>代表亮星</dt><dd>'+u.star+'（<span lang="en">'+u.starLatin+'</span>）</dd></div></dl>';
@@ -199,7 +206,7 @@ function islandBody(u){
     const line=u.dialogue[chapter.line];
     return '<div class="island-grid"><section class="panel"><p class="eyebrow">神話傳說 · 兒童改寫</p><h2 tabindex="-1">'+u.speaker+'</h2><div class="line-dialogue"><p>第 '+(chapter.line+1)+' / '+u.dialogue.length+' 句</p><blockquote tabindex="-1">'+line+'</blockquote></div><div class="actions">'+(chapter.line?button('prevLine','上一句','quiet'):'')+(chapter.line===u.dialogue.length-1?button('learn','前往夜空','gold'):button('nextLine','下一句','gold'))+read(line)+readAll(u)+'</div><p class="sub story-note">'+u.takeaway+'</p></section><aside class="panel">'+palaceRelief(u)+'<p class="sub">'+u.relief+'</p></aside></div>';
   }
-  if(chapter.stage===2)return '<div class="island-grid"><section class="panel"><p class="eyebrow">天文事實</p><h2 tabindex="-1">'+u.name+'的夜空</h2>'+starBoard(u)+'<p class="sub">'+u.watch+' 星圖為教學示意，星點距離未按比例。</p>'+starFacts(u)+'<div class="actions">'+button('puzzles','前往星圖謎題','gold')+read(u.clue+'。'+u.position+'。代表亮星是'+u.star+'。最佳觀測時節是'+u.season+'。')+'</div></section><aside class="panel"><p class="eyebrow">神話傳說 · 兒童改寫</p><h2>'+u.speaker+'</h2>'+art(u)+'<p class="sub">'+u.dialogue[0]+'</p><p class="sub">'+u.takeaway+'</p><div class="actions">'+readAll(u)+'</div></aside></div>';
+  if(chapter.stage===2)return '<div class="island-grid"><section class="panel"><p class="eyebrow">天文事實</p><h2 tabindex="-1">'+u.name+'的夜空</h2>'+starBoard(u)+'<p class="sub">'+u.watch+' 星圖依實際星星方向繪製，星點距離未按比例。</p>'+starFacts(u)+'<div class="actions">'+button('puzzles','前往星圖謎題','gold')+read(u.clue+'。'+u.position+'。代表亮星是'+u.star+'。最佳觀測時節是'+u.season+'。')+'</div></section><aside class="panel"><p class="eyebrow">神話傳說 · 兒童改寫</p><h2>'+u.speaker+'</h2>'+art(u)+'<p class="sub">'+u.dialogue[0]+'</p><p class="sub">'+u.takeaway+'</p><div class="actions">'+readAll(u)+'</div></aside></div>';
   if(chapter.stage===3)return '<div class="island-grid">'+puzzlePanel(u,chapter,islandHint)+'<aside class="panel"><div class="guide-owl">'+owl()+'<div><h3>雅典娜的貓頭鷹</h3><p class="sub">答錯還能再試。先看方向，需要時再縮小答案範圍。</p></div></div><p class="guard-note">'+u.watch+'</p><p class="sub">一次答對獲 3 星。一次失誤或看方向提示獲 2 星。多次失誤或需要範圍提示，仍可獲 1 星。重玩會保留最高評價。</p>'+islandRatings(u)+'</aside></div>';
   return '<section class="panel reward moon-reward"><p class="eyebrow" style="justify-content:center">守宮試煉完成</p><h2 tabindex="-1">'+u.palace+'的星圖揭曉</h2>'+reliefReveal(u)+
     '<p class="sub">獲得 '+u.name+'徽章 · 神話信物 <span class="token">'+u.token+'</span></p>'+islandRatings(u)+

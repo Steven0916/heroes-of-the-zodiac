@@ -145,7 +145,7 @@ function islandNotes(u){
   return '<section class="wrap scene">'+heading('探索日誌 · 宮殿筆記',u.palace+' · '+u.name)+
     '<div class="actions page-back">'+navButton('journal','返回探索日誌','quiet')+button('returnVoyage','返回挑戰','quiet')+'</div>'+
     '<div class="island-grid"><section class="panel"><p class="eyebrow">神話傳說 · 兒童改寫</p><h2>'+u.speaker+'</h2>'+art(u)+'<ol class="story-lines">'+u.dialogue.map(line=>'<li>'+line+'</li>').join('')+'</ol><p class="sub">'+u.takeaway+'</p><div class="actions">'+readAll(u)+'</div></section>'+
-    '<section class="panel"><p class="eyebrow">天文事實</p><h2>'+u.name+'的星空筆記</h2>'+starBoard(u)+starFacts(u)+'<p class="sub">'+u.clue+' 星圖為教學示意。</p><div class="actions">'+read(u.name+'。'+u.clue+' '+u.position+' 代表亮星是'+u.star+'。最佳觀測時節是'+u.windson+'。')+'</div></section></div></section>';
+    '<section class="panel"><p class="eyebrow">天文事實</p><h2>'+u.name+'的星空筆記</h2>'+starBoard(u)+starFacts(u)+'<p class="sub">'+u.clue+' 星圖依實際星星位置繪製，北方在上、東方在左；星星越大代表看起來越亮。</p><div class="actions">'+read(u.name+'。'+u.clue+' '+u.position+' 代表亮星是'+u.star+'。最佳觀測時節是'+u.windson+'。')+'</div></section></div></section>';
 }
 function reportView(){
   const total=state.stats.reduce((sum,s)=>sum+s.total,0);

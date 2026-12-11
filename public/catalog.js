@@ -1,4 +1,4 @@
-/* 單元、星圖與題庫均集中在此。星圖為教學示意，座標單位是 %。 */
+/* 單元、星圖與題庫均集中在此。星圖座標以 star-data.js 的實際天文資料為準（會蓋掉這裡的 points、bright、edges）。 */
 const academy = {
   commonQuestions: [
     {type:'choice',prompt:'天文學家說的「星座」是什麼？',options:['天空中有邊界的一塊區域','一群一定住得很近的星星','太陽旁邊的十二顆行星'],answer:0,explain:'國際天文聯會把全天分成 88 個有邊界的星座區域。線條和形象能幫我們認圖。'},
