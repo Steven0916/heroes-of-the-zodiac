@@ -14,3 +14,16 @@ document.addEventListener('click',e=>{
     }
   });
 });
+
+/* 頂端的「設定」選單：點按鈕開關，點旁邊或按 Esc 收起。 */
+(()=>{
+  const toggle=document.querySelector('#settingsToggle'),menu=document.querySelector('#settingsMenu');
+  const open=show=>{menu.hidden=!show;toggle.setAttribute('aria-expanded',String(show));};
+  document.addEventListener('click',e=>{
+    if(e.target.closest('#settingsToggle'))open(menu.hidden);
+    else if(!e.target.closest('#settingsMenu'))open(false);
+  });
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&!menu.hidden){open(false);toggle.focus();}
+  });
+})();

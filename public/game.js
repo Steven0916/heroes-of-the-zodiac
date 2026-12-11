@@ -359,7 +359,7 @@ function nextPuzzle(){
   if(chapter.puzzle===2){
     stage(4,'.reward h2');announce('三道謎題已解開，可以領取星光。');
     playStarSound(true);
-    if(!state.audio)notice('想聽過關音效，請點右上角的「靜音中」開啟聲音。');
+    if(!state.audio)notice('想聽過關音效，請點右上角的「⚙ 設定」開啟聲音。');
     return;
   }
   chapter.puzzle++;chapter.work=freshWork();
@@ -440,7 +440,7 @@ const sceneActions={
     const board=document.querySelector('.reveal-board');
     board?.replaceWith(board.cloneNode(true));
     playStarSound(false);
-    if(!state.audio)notice('想聽音效，請點右上角的「靜音中」開啟聲音。');
+    if(!state.audio)notice('想聽音效，請點右上角的「⚙ 設定」開啟聲音。');
   },
   summitClue(){
     summitHint='下一道星光是'+islands[state.restored].name+'。';
