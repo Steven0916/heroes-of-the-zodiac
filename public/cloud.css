@@ -64,3 +64,15 @@
 }
 @keyframes name-appears{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.reveal-board .light-line,.reveal-board .light-star,.reveal-board .light-star i{animation:none}}
+
+/* 寫實貓頭鷹 */
+.owl{display:block;position:relative;aspect-ratio:1;border-radius:50%;animation:owl-breathe 4.5s ease-in-out infinite}
+.owl img{position:absolute;inset:0;width:100%;height:100%}
+.owl-lids{opacity:0;animation:owl-blink 5.5s infinite}
+.guide-owl{grid-template-columns:124px 1fr}
+.guide-owl .owl{width:124px}
+.intro-art .owl{width:clamp(150px,26vw,250px);max-height:none}
+@keyframes owl-blink{0%,92%,96%,100%{opacity:0}93%,95%{opacity:1}}
+@keyframes owl-breathe{50%{scale:1.025}}
+@media(max-width:700px){.guide-owl{grid-template-columns:86px 1fr}.guide-owl .owl{width:86px}}
+@media(prefers-reduced-motion:reduce){.owl,.owl-lids{animation:none}}

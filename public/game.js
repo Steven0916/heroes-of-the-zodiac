@@ -254,8 +254,9 @@ function journal(){
         (visited?islandRatings(u):'')+'</article>';
     }).join('')+'</div><p class="sub">'+(storage?'挑戰進度與評價保存在目前使用的瀏覽器。':'目前無法在這個瀏覽器儲存進度。')+'</p></section>';
 }
+// 雅典娜的貓頭鷹（縱紋腹小鴞）：底圖加上一層眼瞼圖，用 CSS 做眨眼
 function owl(){
-  return '<svg class="owl" viewBox="0 0 120 116" role="img" aria-label="以銅線與赤陶色描繪的雅典娜貓頭鷹"><circle cx="60" cy="58" r="49" fill="#16243a" stroke="#ad884e" stroke-width="2"/><circle cx="60" cy="58" r="43" fill="none" stroke="#8a6b48" stroke-dasharray="1 5"/><path d="M36 36 31 22 49 31Q60 26 71 31L89 22 84 37Q91 49 86 62L82 76 84 90 60 96 36 90 38 75 34 62Q29 47 36 36Z" fill="#bd7950" stroke="#efbd7c" stroke-width="2"/><path d="M41 62Q58 72 60 83 62 72 79 62M28 90Q60 100 92 90" fill="none" stroke="#f2be7f" stroke-width="2"/><circle cx="48" cy="48" r="10" fill="#edc79b" stroke="#3b2a22" stroke-width="3"/><circle cx="72" cy="48" r="10" fill="#edc79b" stroke="#3b2a22" stroke-width="3"/><circle cx="49" cy="48" r="3.7" fill="#25233a"/><circle cx="71" cy="48" r="3.7" fill="#25233a"/><path d="M55 56H65L60 63Z" fill="#5c3927"/><path d="M45 20q15-14 30 0M54 16l-5-7m14 5-1-7m8 9 5-7" fill="none" stroke="#e5b66e" stroke-width="2"/></svg>';
+  return '<span class="owl" role="img" aria-label="雅典娜的貓頭鷹，停在橄欖枝上"><img src="owl.webp" alt=""><img class="owl-lids" src="owl-blink.webp" alt=""></span>';
 }
 function eclipticSwatch(second){
   const earth=second?176:44, far=second?16:204;
