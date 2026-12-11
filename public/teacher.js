@@ -19,7 +19,10 @@ root.innerHTML=`
       <button type="button" class="btn" data-id="export">匯出 CSV</button>
       <button type="button" class="btn quiet" data-id="logout">登出</button>
     </div>
-    <p>班級代碼（給學生輸入）：<span class="teacher-code" data-id="code"></span></p>
+    <div class="teacher-row">
+      <p>班級代碼（給學生輸入）：<span class="teacher-code" data-id="code"></span></p>
+      <button type="button" class="btn gold" data-id="project">投影 QR Code</button>
+    </div>
     <div class="teacher-scroll">
       <table>
         <thead><tr><th>暱稱</th><th>通過宮殿</th><th>星星</th><th>答對率</th><th>最後遊玩</th><th>報告</th><th></th></tr></thead>
@@ -58,6 +61,7 @@ async function loadClasses(selected){
 async function loadStudents(){
   const code=$('classes').value;
   $('code').textContent=code||'請先建立班級';
+  $('project').disabled=!code;
   students=code?(await api('classes/'+code+'/students')).students:[];
   $('students').replaceChildren(...students.map(s=>{
     const tr=document.createElement('tr');
@@ -73,6 +77,26 @@ async function loadStudents(){
     for(const node of [link,remove]){const td=document.createElement('td');td.append(node);tr.append(td);}
     return tr;
   }));
+}
+
+const projector=document.createElement('dialog');
+projector.id='projector';
+projector.setAttribute('aria-labelledby','projectorTitle');
+document.body.append(projector);
+function project(){
+  const room=classes.find(c=>c.code===$('classes').value);
+  if(!room)return;
+  const qr=qrcode(0,'M');
+  qr.addData(location.origin+'/?class='+room.code);
+  qr.make();
+  projector.innerHTML='<h2 id="projectorTitle"></h2><p>用平板或手機掃描，就能加入班級</p>'+
+    '<div class="projector-qr" role="img" aria-label="加入班級的 QR Code">'+qr.createSvgTag({cellSize:8,margin:32,scalable:true})+'</div>'+
+    '<p>或打開 <b></b><br>點「加入班級」，輸入代碼</p><p class="projector-code"></p>'+
+    '<form method="dialog"><button type="submit" class="btn">關閉</button></form>';
+  projector.querySelector('h2').textContent=room.title;
+  projector.querySelector('b').textContent=location.host;
+  projector.querySelector('.projector-code').textContent=room.code;
+  projector.showModal();
 }
 
 function exportCsv(){
@@ -104,9 +128,11 @@ $('newClass').onsubmit=e=>{
 $('classes').onchange=()=>run(loadStudents);
 $('refresh').onclick=()=>run(()=>loadClasses($('classes').value));
 $('export').onclick=exportCsv;
+$('project').onclick=project;
 $('logout').onclick=()=>{
   sessionStorage.removeItem('teacher');
   password='';classes=[];students=[];
+  projector.replaceChildren();
   $('password').value='';$('students').replaceChildren();
   $('panel').hidden=true;$('login').hidden=false;
 };

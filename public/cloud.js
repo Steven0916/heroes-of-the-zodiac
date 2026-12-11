@@ -77,9 +77,9 @@
     return [wrap,input];
   }
 
-  function joinForm(){
+  function joinForm(classCode=''){
     const form=el('form','');
-    const [codeRow,code]=field('班級代碼',{maxLength:6});
+    const [codeRow,code]=field('班級代碼',{maxLength:6,value:classCode});
     const [nameRow,nick]=field('暱稱或座號',{maxLength:22,value:state.name});
     const [pinRow,pin]=field('自訂 4 個數字的密碼',{maxLength:4,inputMode:'numeric',pattern:'\\d{4}',type:'password'});
     const message=el('p','',{className:'cloud-message'});
@@ -146,4 +146,17 @@
   };
   label();
   startup();
+
+  // 掃 QR Code 進來的網址是 /?class=代碼
+  const url=new URL(location.href);
+  const scanned=(url.searchParams.get('class')||'').toUpperCase();
+  if(scanned){
+    url.searchParams.delete('class');
+    history.replaceState(null,'',url);
+    if(/^[A-Z0-9]{6}$/.test(scanned)){
+      // 這台裝置已經有人登入時，先顯示是誰，避免記到別人名下
+      if(account)accountView();else joinForm(scanned);
+      dialog.showModal();
+    }
+  }
 })();

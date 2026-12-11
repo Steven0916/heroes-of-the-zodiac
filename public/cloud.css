@@ -16,3 +16,10 @@
 .teacher table{width:100%;border-collapse:collapse;white-space:nowrap}
 .teacher th,.teacher td{padding:.5rem .75rem;border-bottom:1px solid var(--edge);text-align:left}
 .teacher td a{color:var(--gold)}
+
+/* 投影加入畫面 */
+#projector{box-sizing:border-box;width:100vw;max-width:100vw;height:100vh;max-height:100vh;margin:0;padding:2vh 1rem;border:0;overflow:auto;background:var(--night);color:var(--shell);text-align:center;font-size:clamp(1rem,2.5vh,1.75rem)}
+#projector h2,#projector p{margin:1vh 0}
+.projector-qr{width:min(46vh,80vw);margin:0 auto}
+.projector-qr svg{display:block;width:100%;height:auto}
+.projector-code{font-size:clamp(2.5rem,9vh,6rem);font-weight:700;letter-spacing:.2em;color:var(--gold);line-height:1.2}
