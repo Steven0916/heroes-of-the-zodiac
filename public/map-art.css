@@ -26,3 +26,24 @@
 }
 
 @media(prefers-reduced-motion:reduce){.compass-needle{animation:none}.sanctuary .sanctuary-path .stair-flow{display:none}}
+
+/* ── 立體石階（原本的虛線只留陰影當路基） ── */
+.sanctuary .sanctuary-path .stairs,.sanctuary .sanctuary-path .stair-open,.sanctuary .sanctuary-path .stair-flow{display:none}
+.sanctuary .sanctuary-path .stair-edge{stroke-width:12;opacity:.45;filter:blur(3px)}
+.sanctuary-steps{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;overflow:visible}
+.step-shadow{fill:#02050d;opacity:.38}
+.step-side{fill:url(#stoneSide);stroke:#1c2133;stroke-width:.6}
+.step-top{fill:url(#stoneTop);stroke:#3c4458;stroke-width:.6}
+.step-edge{stroke:#f1f4fa;stroke-width:.8;opacity:.7}
+.steps-dim{opacity:.78}
+.steps-lit{filter:drop-shadow(0 0 4px #ffa72699)}
+.steps-lit .step-side{fill:url(#goldSide);stroke:#4a2a0c}
+.steps-lit .step-top{fill:url(#goldTop);stroke:#a86d24}
+.steps-lit .step-edge{stroke:#fffdf0;opacity:.95}
+.lamp-post{stroke:#4a3117;stroke-width:2.2;stroke-linecap:round}
+.lamp-glow{fill:url(#lampLight);animation:lamp-breathe 1.8s ease-in-out infinite alternate}
+.lamp-flame{fill:#ffe08a;stroke:#ff8f1f;stroke-width:1;transform-box:fill-box;transform-origin:50% 100%;animation:lamp-flicker .45s ease-in-out infinite alternate}
+.sanctuary .sanctuary-steps .stair-flow{fill:none;stroke:#fffbe8;stroke-width:3.5;stroke-linecap:round;stroke-dasharray:2 70;filter:drop-shadow(0 0 5px #fff3c4);animation:stair-flow 3s linear infinite}
+@keyframes lamp-breathe{from{opacity:.6}to{opacity:1}}
+@keyframes lamp-flicker{from{scale:.9 .92}to{scale:1.05 1.14}}
+@media(prefers-reduced-motion:reduce){.lamp-glow,.lamp-flame{animation:none}.sanctuary .sanctuary-steps .stair-flow{display:none}}

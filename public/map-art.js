@@ -48,3 +48,65 @@ function stairPath(points,first=0){
     return d+'C'+(px+dx*.3)+' '+(py+bend)+' '+(px+dx*.7)+' '+(y+bend)+' '+x+' '+y;
   },'M'+points[0][0]+' '+points[0][1]);
 }
+
+/* ── 立體石階 ──
+   依照地圖實際大小，沿著彎曲路線一階一階畫出踏面和側面。越高（越遠）的階梯越小。 */
+function buildStairs(map){
+  const W=map.clientWidth,H=map.clientHeight;
+  if(!W||!H)return;
+  map.querySelector('.sanctuary-steps')?.remove();
+  const moving=map.classList.contains('sanctuary-transit');
+  const opened=state.completed-(moving?1:0);
+  const pts=voyage.ascent;
+  const n=v=>v.toFixed(1);
+  let body='',flow='';
+  // 先畫高處的路段，低處（近的）蓋在上面
+  for(let i=pts.length-2;i>=0;i--){
+    const [x0,y0]=pts[i],[x3,y3]=pts[i+1],dx=x3-x0,bend=i%2?-3.2:3.6;
+    const c=[[x0,y0],[x0+dx*.3,y0+bend],[x0+dx*.7,y3+bend],[x3,y3]].map(([x,y])=>[x*W/100,y*H/100]);
+    const at=t=>{const u=1-t;return [0,1].map(k=>u*u*u*c[0][k]+3*u*u*t*c[1][k]+3*u*t*t*c[2][k]+t*t*t*c[3][k]);};
+    // 每走固定距離放一階
+    const steps=[];
+    let last=c[0],walked=0;
+    for(let k=1;k<=200;k++){
+      const p=at(k/200);
+      walked+=Math.hypot(p[0]-last[0],p[1]-last[1]);
+      const size=.7+.45*p[1]/H;
+      if(walked>=8*size){
+        steps.push({x:p[0],y:p[1],size,run:Math.abs(p[0]-last[0])/walked});
+        walked=0;
+      }
+      last=p;
+    }
+    const lit=i<opened,fresh=moving&&i===transit?.from;
+    const draw=on=>steps.slice().sort((a,b)=>a.y-b.y).map(s=>{
+      // 路越陡，階梯越寬（正面看到樓梯）；路越平，階梯越短
+      const w=(21-8*s.run)*s.size,top=4.6*s.size,side=4*s.size,skew=2.2*s.size;
+      const l=s.x-w/2,r=s.x+w/2,y=s.y-top/2;
+      return '<ellipse class="step-shadow" cx="'+n(s.x+2)+'" cy="'+n(y+top+side+1)+'" rx="'+n(w*.62)+'" ry="'+n(side*.8)+'"/>'+
+        '<path class="step-side" d="M'+n(l)+' '+n(y+top)+'H'+n(r)+'V'+n(y+top+side)+'H'+n(l)+'Z"/>'+
+        '<path class="step-top" d="M'+n(l+skew)+' '+n(y)+'H'+n(r-skew)+'L'+n(r)+' '+n(y+top)+'H'+n(l)+'Z"/>'+
+        '<path class="step-edge" d="M'+n(l+.8)+' '+n(y+top)+'H'+n(r-.8)+'"/>';
+    }).join('')+(on?lamp(steps[Math.floor(steps.length/2)]):'');
+    const group=(on,extra='')=>'<g class="'+(on?'steps-lit':'steps-dim')+extra+'">'+draw(on)+'</g>';
+    body+=fresh?group(false)+group(true,' stair-new'):group(lit);
+    if(lit)flow='C'+c.slice(1).map(([x,y])=>n(x)+' '+n(y)).join(' ')+flow;
+  }
+  function lamp(s){
+    if(!s)return '';
+    const x=s.x+13*s.size,y=s.y-3*s.size,k=s.size;
+    return '<path class="lamp-post" d="M'+n(x)+' '+n(y+5*k)+'V'+n(y-7*k)+'"/><circle class="lamp-glow" cx="'+n(x)+'" cy="'+n(y-10*k)+'" r="'+n(8*k)+'"/>'+
+      '<path class="lamp-flame" d="M'+n(x)+' '+n(y-16*k)+'C'+n(x+5*k)+' '+n(y-10*k)+' '+n(x+3*k)+' '+n(y-6*k)+' '+n(x)+' '+n(y-6*k)+'C'+n(x-3*k)+' '+n(y-6*k)+' '+n(x-5*k)+' '+n(y-10*k)+' '+n(x)+' '+n(y-16*k)+'Z"/>';
+  }
+  if(flow)flow='<path class="stair-flow" d="M'+n(pts[0][0]*W/100)+' '+n(pts[0][1]*H/100)+flow+'"/>';
+  const grad=(id,a,b)=>'<linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient>';
+  map.querySelector('.sanctuary-path').insertAdjacentHTML('afterend',
+    '<svg class="sanctuary-steps" viewBox="0 0 '+W+' '+H+'" aria-hidden="true"><defs>'+
+    grad('stoneTop','#d3d9e4','#99a2b6')+grad('stoneSide','#697289','#363d52')+grad('goldTop','#fff1c9','#f0bb62')+grad('goldSide','#b97a32','#6a3d15')+
+    '<radialGradient id="lampLight"><stop offset="0" stop-color="#ffd070" stop-opacity=".85"/><stop offset="1" stop-color="#ff9a2e" stop-opacity="0"/></radialGradient></defs>'+body+flow+'</svg>');
+}
+const stairWatcher=new ResizeObserver(entries=>entries.forEach(e=>buildStairs(e.target)));
+document.addEventListener('zodiac:rendered',()=>{
+  stairWatcher.disconnect();
+  document.querySelectorAll('.sanctuary').forEach(map=>{buildStairs(map);stairWatcher.observe(map);});
+});
