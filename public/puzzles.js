@@ -159,7 +159,7 @@ function puzzlePanel(u,chapter,feedback){
     const layout={connect:connectView,fill:fillView,order:orderView}[q.type];
     const choices='<div class="choices">'+(q.options??[]).map((s,i)=>'<button class="btn" type="button" data-pick="'+i+'">'+escapeHtml(s)+'</button>').join('')+'</div>';
     body=(layout?layout(q,w):(q.target?puzzleChart(q.target,'辨識用的星圖'):'')+choices)+
-      '<p class="feedback" id="islandFeedback" role="status">'+(feedback||(w.hints?hintFor(q,w,w.hints):''))+'</p><div class="actions">'+button('puzzleHint',w.hints===0?'貓頭鷹提示 · 看方向':w.hints===1?'貓頭鷹提示 · 縮小範圍':'重看提示','quiet')+read(puzzleSpeech(q,w))+(q.type==='myth'?button('reviewStory','複習神話','quiet'):button('review','複習星空筆記','quiet'))+'</div>';
+      '<p class="feedback" id="islandFeedback" role="status">'+(feedback||(w.hints?hintFor(q,w,w.hints):''))+'</p><div class="actions">'+button('puzzleHint',w.hints===0?'貓頭鷹提示 · 看方向':w.hints===1?'貓頭鷹提示 · 縮小範圍':'重看提示','quiet')+read(puzzleSpeech(q,w))+(q.type==='myth'?button('reviewStory','再聽一次故事','quiet'):button('review','再看一次星星','quiet'))+'</div>';
   }
   return '<section class="panel" id="puzzle"><p class="eyebrow">第 '+(chapter.puzzle+1)+' / 3 關 · '+puzzleNames[q.type]+'</p><h2 tabindex="-1">'+q.prompt+'</h2>'+body+'</section>';
 }

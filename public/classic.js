@@ -30,9 +30,9 @@
   drawer.id='drawer';
   drawer.setAttribute('aria-label','選單');
   drawer.innerHTML='<div class="drawer-top"><h2>選單</h2><button type="button" data-close aria-label="關閉選單">✕</button></div>'+
-    '<div class="drawer-group">'+link('report','學習報告')+link('teacher','老師後台')+link('guide','星空小提醒')+'</div>'+
+    '<div class="drawer-group">'+link('report','冒險戰績')+link('teacher','老師後台')+link('guide','貓頭鷹秘笈')+'</div>'+
     '<h3>設定</h3><div class="drawer-group small">'+proxy('fontSetting')+proxy('audioSetting')+proxy('voiceSetting')+proxy('motionSetting')+proxy('cloudSetting')+proxy('requestReset')+'</div>'+
-    '<h3>探索</h3><div class="drawer-group small">'+link('sanctuary','十二宮地圖')+link('sky','星空')+link('compass','星象羅盤')+link('journal','探索日誌')+'<button type="button" data-birthday="open">我的生日星座</button></div>';
+    '<h3>探索</h3><div class="drawer-group small">'+link('sanctuary','十二宮地圖')+link('sky','星空')+link('compass','星象羅盤')+link('journal','冒險日記')+'<button type="button" data-birthday="open">我的生日星座</button></div>';
   document.body.append(drawer);
 
   function labels(){

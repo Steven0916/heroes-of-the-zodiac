@@ -63,7 +63,7 @@ const zodiacPaths=[
 ];
 const symbol=u=>'<svg class="zglyph" aria-hidden="true" viewBox="0 0 24 24"><path d="'+zodiacPaths[u.i]+'" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const templeIcon='<svg class="temple-icon" viewBox="0 0 48 36" aria-hidden="true"><path class="temple-roof" d="M1 13 24 2l23 11-3 4H4Z"/><path class="temple-columns" d="M8 17h5v12H8zm9 0h5v12h-5zm9 0h5v12h-5zm9 0h5v12h-5z"/><path class="temple-steps" d="M5 29h38v3H5zm-3 3h44v2H2z"/><path class="temple-inlay" d="m24 6 14 7H10z"/></svg>';
-const labels=['抵達','神話對話','觀察星空','星圖謎題','尋回星光'];
+const labels=['抵達','聽故事','找星星','闖三關','拿星光'];
 let page='home',introStep=0,current=0,chapter=null,replay=false,transit=null,climbTimer=null,suspendedPage=null,notedIsland=0;
 let islandHint='',summitHint='';
 // 朗讀的實作在 voice.js
@@ -81,7 +81,7 @@ function updateChapter(){
 }
 function homeView(){
   const action=button(state.ready?'resume':'begin','開始冒險','gold');
-  return '<section class="mast"><div class="wrap hero"><div class="hero-body"><p class="eyebrow">月夜聖域 · 十二宮試煉</p><h1 tabindex="-1">英雄<span>星座冒險</span></h1><p class="lead">風暴打碎了星空地圖。<br>登上十二宮，把星光找回來。</p><div class="actions">'+action+'</div><p class="hero-note">'+(state.ready?escapeHtml(name())+'，已尋回 '+state.completed+' / 12 道星光。':'適合國小 3～6 年級 · 可使用觸控或鍵盤操作')+'</p></div><figure class="temple-frame" role="img" aria-label="雷雲籠罩的古希臘星空神殿，星象盤仍泛著藍光"><figcaption>奧林帕斯山 · 風暴之夜</figcaption></figure></div></section>'+
+  return '<section class="mast"><div class="wrap hero"><div class="hero-body"><p class="eyebrow">月夜聖域 · 十二宮大冒險</p><h1 tabindex="-1">英雄<span>星座冒險</span></h1><p class="lead">風暴打碎了星空地圖。<br>登上十二宮，把星光找回來。</p><div class="actions">'+action+'</div><p class="hero-note">'+(state.ready?escapeHtml(name())+'，已尋回 '+state.completed+' / 12 道星光。':'適合國小 3～6 年級 · 可使用觸控或鍵盤操作')+'</p></div><figure class="temple-frame" role="img" aria-label="雷雲籠罩的古希臘星空神殿，星象盤仍泛著藍光"><figcaption>奧林帕斯山 · 風暴之夜</figcaption></figure></div></section>'+
     '<div class="wrap home-strip"><article><em aria-hidden="true">⌖</em><div><b>登上十二座宮殿</b><span>依傳統黃道順序逐宮解謎。</span></div></article><article><em aria-hidden="true">✧</em><div><b>讀懂星圖</b><span>聽神話、連星星、辨認亮星。</span></div></article><article><em aria-hidden="true">❖</em><div><b>重建整片夜空</b><span>將星光送回奧林帕斯山。</span></div></article></div>';
 }
 function avatar(n){
@@ -207,14 +207,14 @@ function steps(){
   return '<ol class="steps" aria-label="登宮流程">'+labels.map((l,i)=>'<li class="'+(i===chapter.stage?'here':i<chapter.stage?'passed':'')+'" '+(i===chapter.stage?'aria-current="step"':'')+'>'+(i+1)+' '+l+'</li>').join('')+'</ol>';
 }
 function islandBody(u){
-  if(chapter.stage===0)return '<div class="island-grid moon-chamber" style="--palace-tone:'+u.color+'"><section class="panel gate-welcome">'+palaceRelief(u)+'<p class="eyebrow">'+u.stone+'</p><h2 class="arrival-note">抵達'+u.palace+'</h2><p class="sub">'+u.speaker+'在宮門等候。</p><div class="actions">'+button('meet','聽守宮使者說故事','gold')+'</div></section><aside class="panel"><div class="guide-owl">'+owl()+'<div><h3>守宮線索</h3><p>'+u.watch+'</p></div></div><p class="sub">神話場景 · '+u.port+'</p><div class="actions">'+read('守宮線索。'+u.watch)+'</div></aside></div>';
+  if(chapter.stage===0)return '<div class="island-grid moon-chamber" style="--palace-tone:'+u.color+'"><section class="panel gate-welcome">'+palaceRelief(u)+'<p class="eyebrow">'+u.stone+'</p><h2 class="arrival-note">抵達'+u.palace+'</h2><p class="sub">'+u.speaker+'在宮門等候。</p><div class="actions">'+button('meet','聽守宮使者說故事','gold')+'</div></section><aside class="panel"><div class="guide-owl">'+owl()+'<div><h3>偷偷告訴你</h3><p>'+u.watch+'</p></div></div><p class="sub">神話場景 · '+u.port+'</p><div class="actions">'+read('偷偷告訴你。'+u.watch)+'</div></aside></div>';
   if(chapter.stage===1){
     const line=u.dialogue[chapter.line];
-    return '<div class="island-grid"><section class="panel talk-panel"><p class="eyebrow">神話傳說 · 兒童改寫</p><h2 tabindex="-1">'+u.speaker+'</h2><div class="line-dialogue"><p>第 '+(chapter.line+1)+' / '+u.dialogue.length+' 句</p><blockquote tabindex="-1">'+line+'</blockquote></div><div class="actions">'+(chapter.line?button('prevLine','上一句','quiet'):'')+(chapter.line===u.dialogue.length-1?button('learn','前往夜空','gold'):button('nextLine','下一句','gold'))+read(line)+readAll(u)+'</div><p class="sub story-note">'+u.takeaway+'</p></section><aside class="panel">'+palaceRelief(u)+'<p class="sub">'+u.relief+'</p></aside></div>';
+    return '<div class="island-grid"><section class="panel talk-panel"><p class="eyebrow">故事時間 · 希臘神話</p><h2 tabindex="-1">'+u.speaker+'</h2><div class="line-dialogue"><p>第 '+(chapter.line+1)+' / '+u.dialogue.length+' 句</p><blockquote tabindex="-1">'+line+'</blockquote></div><div class="actions">'+(chapter.line?button('prevLine','上一句','quiet'):'')+(chapter.line===u.dialogue.length-1?button('learn','前往夜空','gold'):button('nextLine','下一句','gold'))+read(line)+readAll(u)+'</div><p class="sub story-note">'+u.takeaway+'</p></section><aside class="panel">'+palaceRelief(u)+'<p class="sub">'+u.relief+'</p></aside></div>';
   }
-  if(chapter.stage===2)return '<div class="island-grid"><section class="panel"><p class="eyebrow">天文事實</p><h2 tabindex="-1">'+u.name+'的夜空</h2>'+starBoard(u)+'<p class="sub">'+u.watch+' 星圖依實際星星方向繪製，星點距離未按比例。</p>'+starFacts(u)+'<div class="actions">'+button('puzzles','前往星圖謎題','gold')+read(u.clue+'。'+u.position+'。代表亮星是'+u.star+'。最佳觀測時節是'+u.season+'。')+'</div></section><aside class="panel"><p class="eyebrow">神話傳說 · 兒童改寫</p><h2>'+u.speaker+'</h2>'+art(u)+'<p class="sub">'+u.dialogue[0]+'</p><p class="sub">'+u.takeaway+'</p><div class="actions">'+readAll(u)+'</div></aside></div>';
-  if(chapter.stage===3)return '<div class="island-grid">'+puzzlePanel(u,chapter,islandHint)+'<aside class="panel"><div class="guide-owl">'+owl()+'<div><h3>雅典娜的貓頭鷹</h3><p class="sub">答錯還能再試。先看方向，需要時再縮小答案範圍。</p></div></div><p class="guard-note">'+u.watch+'</p><p class="sub">一次答對獲 3 星。一次失誤或看方向提示獲 2 星。多次失誤或需要範圍提示，仍可獲 1 星。重玩會保留最高評價。</p>'+islandRatings(u)+'</aside></div>';
-  return '<section class="panel reward moon-reward"><p class="eyebrow" style="justify-content:center">守宮試煉完成</p><h2 tabindex="-1">'+u.palace+'的星圖揭曉</h2>'+reliefReveal(u)+
+  if(chapter.stage===2)return '<div class="island-grid"><section class="panel"><p class="eyebrow">星空小秘密</p><h2 tabindex="-1">'+u.name+'的夜空</h2>'+starBoard(u)+'<p class="sub">'+u.watch+' 星圖依實際星星方向繪製，星點距離未按比例。</p>'+starFacts(u)+'<div class="actions">'+button('puzzles','前往星圖謎題','gold')+read(u.clue+'。'+u.position+'。代表亮星是'+u.star+'。最佳觀測時節是'+u.season+'。')+'</div></section><aside class="panel"><p class="eyebrow">故事時間 · 希臘神話</p><h2>'+u.speaker+'</h2>'+art(u)+'<p class="sub">'+u.dialogue[0]+'</p><p class="sub">'+u.takeaway+'</p><div class="actions">'+readAll(u)+'</div></aside></div>';
+  if(chapter.stage===3)return '<div class="island-grid">'+puzzlePanel(u,chapter,islandHint)+'<aside class="panel"><div class="guide-owl">'+owl()+'<div><h3>雅典娜的貓頭鷹</h3><p class="sub">猜錯沒關係！再試一次，我會幫你。</p></div></div><p class="guard-note">'+u.watch+'</p><p class="sub">一次就中拿 3 顆星！用提示也沒關係，再玩一次還能拿更多。</p>'+islandRatings(u)+'</aside></div>';
+  return '<section class="panel reward moon-reward"><p class="eyebrow" style="justify-content:center">過關啦！</p><h2 tabindex="-1">'+u.palace+'的星圖揭曉</h2>'+reliefReveal(u)+
     '<p class="sub">獲得 '+u.name+'徽章 · 神話信物 <span class="token">'+u.token+'</span></p>'+islandRatings(u)+
     '<div class="actions">'+button('claim',replay?'返回十二宮':current===11?'點亮最後星火，前往山頂':'點亮星火，前往下一宮','gold')+read(u.watch+' '+u.takeaway)+'</div></section>';
 }
@@ -224,13 +224,13 @@ function islandView(){
   return '<section class="wrap scene"><div class="actions return">'+navButton('sanctuary','返回十二宮','quiet')+'</div>'+heading(replay?'重訪宮殿':'第 '+(current+1)+' 宮',u.palace+' · '+u.name)+steps()+'<div id="islandContent">'+islandBody(u)+'</div></section>';
 }
 function journal(){
-  return '<section class="wrap scene">'+heading('旅人筆記','探索日誌','回顧到訪的宮殿，重聽神話、查看星圖與觀測線索。')+pageBack()+
+  return '<section class="wrap scene">'+heading('我的冒險','冒險日記','去過的宮殿都記在這裡，想聽故事隨時回來。')+pageBack()+
     (state.ready?'<div class="panel traveler-profile">'+avatar(state.avatar)+'<div><b>'+escapeHtml(name())+'</b><p class="sub">'+voyage.avatars[state.avatar].name+' · 持有星象羅盤</p></div></div>':'')+
     '<div class="journal">'+islands.map(u=>{
       const done=u.i<state.completed;
       const visited=canReadIsland(u.i);
       return '<article class="panel '+(visited?'':'locked')+'">'+(visited?'<span class="seal" aria-hidden="true">'+symbol(u)+'</span>':sealed(u.i))+'<h3>'+u.palace+'</h3><p class="sub">'+u.name+'</p>'+
-        (visited?'<div class="journal-actions"><button class="btn" type="button" data-review="'+u.i+'">閱讀宮殿筆記</button>'+(done?'<button class="btn gold" type="button" data-practice="'+u.i+'">重玩三關</button>':'')+'</div>':'<p class="sub">到訪後可閱讀筆記</p>')+
+        (visited?'<div class="journal-actions"><button class="btn" type="button" data-review="'+u.i+'">翻開日記</button>'+(done?'<button class="btn gold" type="button" data-practice="'+u.i+'">重玩三關</button>':'')+'</div>':'<p class="sub">去過才會解鎖喔</p>')+
         (visited?islandRatings(u):'')+'</article>';
     }).join('')+'</div><p class="sub">'+(storage?'挑戰進度與評價保存在目前使用的瀏覽器。':'目前無法在這個瀏覽器儲存進度。')+'</p></section>';
 }
@@ -253,7 +253,7 @@ function guide(){
     ['什麼時候適合觀星？','每張觀星筆記提供臺灣附近晚間容易觀察的大約時節。實際狀況會隨日期、時間、天氣和光害改變。'],
     ['星座能決定人的個性嗎？','星座能幫我們辨認夜空。古人也會用神話記住星圖。天文學用觀測和能檢驗的證據研究宇宙。占星術用星星推論人的個性和命運，缺乏可靠的科學證據，因此不是科學。星座無法決定人的個性或命運。']
   ];
-  return '<section class="wrap scene"><div class="guide">'+heading('雅典娜的使者','星空小提醒')+'<div class="panel guide-owl">'+owl()+'<div><p>'+voyage.guide+'</p><div class="actions">'+read(voyage.guide)+'</div></div></div>'+
+  return '<section class="wrap scene"><div class="guide">'+heading('雅典娜的使者','貓頭鷹秘笈')+'<div class="panel guide-owl">'+owl()+'<div><p>'+voyage.guide+'</p><div class="actions">'+read(voyage.guide)+'</div></div></div>'+
     notes.map(([title,copy],i)=>'<section class="panel"><h2>'+title+'</h2><p>'+copy+'</p>'+(i===1?eclipticDiagram():'')+'<div class="actions">'+read(title+'。'+copy)+'</div></section>').join('')+
     '<section class="panel"><h3>天文資料</h3><ul><li><a href="https://www.iau.org/IAU/IAU/Astronomy-FAQs/Constellations.aspx" target="_blank" rel="noopener">國際天文聯會 · 星座名稱與邊界</a></li><li><a href="https://nightsky.jpl.nasa.gov/media/documents/resources/0SolSysManual.pdf#page=71" target="_blank" rel="noopener">NASA／JPL · 黃道上的星座</a></li><li><a href="https://www.constellation-guide.com/constellations-by-month/" target="_blank" rel="noopener">Constellation Guide · 每月觀星參考</a></li></ul></section></div></section>';
 }
@@ -271,7 +271,7 @@ function summit(){
   return '<section class="wrap scene"><div class="final">'+heading('終章 · 奧林帕斯山頂',done?'夜空重新完整':'修復宙斯的星圖')+
     '<div class="panel guide-owl">'+owl()+'<div><h3>'+ (done?'雅典娜授予旅人證書':'雅典娜的最後委託')+'</h3><p class="sub">'+guideLine+'</p><div class="actions">'+read(guideLine)+'</div></div></div>'+
     roundSky(n,done)+
-    (done?'<section class="cert" id="certificate"><p class="eyebrow">奧林帕斯山 · 雅典娜頒授</p><div class="seal" aria-hidden="true">✦</div><h2>星空旅人證書</h2><p class="name">'+escapeHtml(name())+'</p><p>已通過奧林帕斯黃道十二宮，集齊星光並依黃道傳統順序修復星空地圖。</p><div class="actions">'+button('print','列印證書','gold')+'</div></section><div class="actions">'+navButton('journal','回探索日誌')+navButton('sanctuary','再看十二宮','quiet')+'</div>':
+    (done?'<section class="cert" id="certificate"><p class="eyebrow">奧林帕斯山 · 雅典娜頒授</p><div class="seal" aria-hidden="true">✦</div><h2>星空旅人證書</h2><p class="name">'+escapeHtml(name())+'</p><p>已通過奧林帕斯黃道十二宮，集齊星光並依黃道傳統順序修復星空地圖。</p><div class="actions">'+button('print','列印證書','gold')+'</div></section><div class="actions">'+navButton('journal','回冒險日記')+navButton('sanctuary','再看十二宮','quiet')+'</div>':
     '<div class="panel"><h2 tabindex="-1">星光排列</h2><div class="final-slots" aria-label="依序放置的十二個位置">'+islands.map((u,i)=>'<div class="final-slot '+(i<n?'placed':'')+'"><small>第 '+(i+1)+' 道</small>'+(i<n?'<strong>'+u.name+'</strong>':'<span>尚未放置</span>')+'</div>').join('')+'</div><div class="final-choices" aria-label="可選星光">'+finalOrder.map(i=>'<button class="btn" data-finale="'+i+'" type="button" '+(i<n?'disabled':'')+'>'+islands[i].name+'</button>').join('')+'</div><p class="feedback" id="summitFeedback" role="status">'+(summitHint||'已放回 '+n+' / 12 道星光。')+'</p><div class="actions">'+button('summitClue','查看下一道線索','quiet')+navButton('sanctuary','查看十二宮','quiet')+'</div></div>')+'</div></section>';
 }
 function render(focus=false){

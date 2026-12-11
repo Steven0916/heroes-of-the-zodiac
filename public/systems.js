@@ -194,17 +194,17 @@ function compassView(){
     '<figure class="compass-wheel" aria-label="已收回 '+state.completed+' 道星光的羅盤">'+roundSky(state.completed,false)+'<figcaption class="actions">'+read('星象羅盤。已取得 '+state.completed+' 道星光、'+state.completed+' 枚徽章和 '+state.completed+' 件神話信物。')+'</figcaption></figure>'+
     '<div class="journal">'+islands.map(u=>{
       const done=u.i<state.completed;
-      return '<article class="panel '+(done?'':'locked')+'">'+(done?'':sealed(u.i))+'<span class="windl" aria-hidden="true">'+symbol(u)+'</span><h3>'+u.palace+'</h3><p class="sub">'+u.name+'</p><p>'+(done?'<span class="eyegold">✦ 星光、徽章已入冊</span><br>'+u.token:'尚未收集')+'</p>'+(done?'<button class="btn" type="button" data-review="'+u.i+'">查看宮殿筆記</button>':'')+'</article>';
+      return '<article class="panel '+(done?'':'locked')+'">'+(done?'':sealed(u.i))+'<span class="windl" aria-hidden="true">'+symbol(u)+'</span><h3>'+u.palace+'</h3><p class="sub">'+u.name+'</p><p>'+(done?'<span class="eyegold">✦ 星光、徽章已入冊</span><br>'+u.token:'尚未收集')+'</p>'+(done?'<button class="btn" type="button" data-review="'+u.i+'">翻開日記</button>':'')+'</article>';
     }).join('')+'</div></section>';
 }
 function canReadIsland(i){
   return state.ready&&Number.isInteger(i)&&i>=0&&i<12&&i<state.visited;
 }
 function islandNotes(u){
-  return '<section class="wrap scene">'+heading('探索日誌 · 宮殿筆記',u.palace+' · '+u.name)+
-    '<div class="actions page-back">'+navButton('journal','返回探索日誌','quiet')+button('returnVoyage','返回挑戰','quiet')+'</div>'+
-    '<div class="island-grid"><section class="panel"><p class="eyebrow">神話傳說 · 兒童改寫</p><h2>'+u.speaker+'</h2>'+art(u)+'<ol class="story-lines">'+u.dialogue.map(line=>'<li>'+line+'</li>').join('')+'</ol><p class="sub">'+u.takeaway+'</p><div class="actions">'+readAll(u)+'</div></section>'+
-    '<section class="panel"><p class="eyebrow">天文事實</p><h2>'+u.name+'的星空筆記</h2>'+starBoard(u)+starFacts(u)+'<p class="sub">'+u.clue+' 星圖依實際星星位置繪製，北方在上、東方在左；星星越大代表看起來越亮。</p><div class="actions">'+read(u.name+'。'+u.clue+' '+u.position+' 代表亮星是'+u.star+'。最佳觀測時節是'+u.windson+'。')+'</div></section></div></section>';
+  return '<section class="wrap scene">'+heading('冒險日記',u.palace+' · '+u.name)+
+    '<div class="actions page-back">'+navButton('journal','返回冒險日記','quiet')+button('returnVoyage','返回挑戰','quiet')+'</div>'+
+    '<div class="island-grid"><section class="panel"><p class="eyebrow">故事時間 · 希臘神話</p><h2>'+u.speaker+'</h2>'+art(u)+'<ol class="story-lines">'+u.dialogue.map(line=>'<li>'+line+'</li>').join('')+'</ol><p class="sub">'+u.takeaway+'</p><div class="actions">'+readAll(u)+'</div></section>'+
+    '<section class="panel"><p class="eyebrow">星空小秘密</p><h2>'+u.name+'的星空筆記</h2>'+starBoard(u)+starFacts(u)+'<p class="sub">'+u.clue+' 星圖依實際星星位置繪製，北方在上、東方在左；星星越大代表看起來越亮。</p><div class="actions">'+read(u.name+'。'+u.clue+' '+u.position+' 代表亮星是'+u.star+'。最佳觀測時節是'+u.windson+'。')+'</div></section></div></section>';
 }
 function reportView(){
   const total=state.stats.reduce((sum,s)=>sum+s.total,0);
@@ -214,14 +214,14 @@ function reportView(){
     return s.total&&s.right/s.total<reportThreshold;
   });
   const average=total?percent(right,total):'尚無紀錄';
-  const summary=total?'已完成 '+total+' 次關卡練習。整體首次正確率 '+average+'。':'完成謎題後，這裡就會顯示正確率。';
-  return '<section class="wrap scene">'+heading('挑戰回顧','學習報告','一關算一次。完成時若沒有答錯，就計為首次正確。提示只影響星星評價。')+pageBack()+
-    '<div class="system-summary"><article class="panel"><b>整體首次正確率</b><strong>'+average+'</strong></article><article class="panel"><b>完成的練習</b><strong>'+total+' 關次</strong></article><article class="panel"><b>最高評價累計</b><strong>'+totalStars()+' / 108 ★</strong></article></div>'+
-    '<section class="panel report-review"><h2>建議複習</h2><p class="sub">'+(recap.length?'低於 75% 的星座列在這裡，點選可開啟宮殿筆記。':total?'目前沒有低於 75% 的星座。':'等完成幾關後，就能在這裡看到適合回顧的星座。')+'</p>'+
+  const summary=total?'已完成 '+total+' 次關卡練習。一次就過關 '+average+'。':'快去闖關，戰績就會出現在這裡！';
+  return '<section class="wrap scene">'+heading('我的紀錄','冒險戰績','看看你闖了幾關、拿了幾顆星！')+pageBack()+
+    '<div class="system-summary"><article class="panel"><b>一次就過關</b><strong>'+average+'</strong></article><article class="panel"><b>闖過的關卡</b><strong>'+total+' 關次</strong></article><article class="panel"><b>收集到的星星</b><strong>'+totalStars()+' / 108 ★</strong></article></div>'+
+    '<section class="panel report-review"><h2>再挑戰看看</h2><p class="sub">'+(recap.length?'這幾個星座很愛躲，點一下再去會會它們。':total?'目前沒有低於 75% 的星座。':'等完成幾關後，就能在這裡看到適合回顧的星座。')+'</p>'+
     (recap.length?'<div class="actions">'+recap.map(u=>'<button class="btn gold" type="button" data-review="'+u.i+'">'+u.name+'</button>').join('')+'</div>':'')+'<div class="actions">'+read(summary)+'</div></section>'+
     '<section class="panel report-wrap"><h2>各星座的答題紀錄</h2><div class="report-scroll" tabindex="0" aria-label="各星座答題紀錄表"><table class="report-table"><thead><tr><th scope="col">星座</th><th scope="col">首次正確 / 完成關次</th><th scope="col">正確率</th><th scope="col">狀態</th></tr></thead><tbody>'+islands.map(u=>{
       const s=state.stats[u.i],review=s.total&&s.right/s.total<reportThreshold;
-      return '<tr><th scope="row">'+(canReadIsland(u.i)?'<button type="button" data-review="'+u.i+'">'+u.name+'</button>':u.name)+'</th><td>'+s.right+' / '+s.total+'</td><td>'+percent(s.right,s.total)+'</td><td class="'+(review?'review-mark':'')+'">'+(s.total?review?'建議複習':'表現穩定':'尚無紀錄')+'</td></tr>';
+      return '<tr><th scope="row">'+(canReadIsland(u.i)?'<button type="button" data-review="'+u.i+'">'+u.name+'</button>':u.name)+'</th><td>'+s.right+' / '+s.total+'</td><td>'+percent(s.right,s.total)+'</td><td class="'+(review?'review-mark':'')+'">'+(s.total?review?'再挑戰看看':'表現穩定':'尚無紀錄')+'</td></tr>';
     }).join('')+'</tbody></table></div></section></section>';
 }
 let resetStep=0,resetTrigger;
