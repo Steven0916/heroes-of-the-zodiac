@@ -74,7 +74,7 @@ const SEASONS={
     tip:'先找獵戶座腰帶的三顆星。它的肩膀參宿四，和全天最亮的天狼星、小犬座的南河三，連成冬季大三角。'}
 };
 
-function dome(date,time,season){
+function dome(date,time,season,focus=null){
   const days=daysAt(date,time),R=186,n=v=>v.toFixed(1);
   // 天球座標換成圖上的位置；圓心是頭頂，抬頭看時東在左邊
   const place=(ra,dec)=>{
@@ -88,11 +88,13 @@ function dome(date,time,season){
   let lines='',labels='';
   for(const c of skyData.lines){
     const z=ZODIAC.indexOf(c.id),d=path(c);
-    if(d)lines+='<path class="'+(z<0?'con':'con zodiac')+'" d="'+d+'"/>';
+    // 認識過的星座畫亮金線，還沒認識的淡淡的；被「帶我去找」指到的特別亮
+    const known=z>=0&&z<state.completed;
+    if(d)lines+='<path class="'+(z<0?'con':'con zodiac '+(known?'known':'unknown')+(z===focus?' pick':''))+'" d="'+d+'"/>';
     const name=z<0?OTHERS[c.id]:islands[z].name;
     if(!name)continue;
     const p=place(...c.at);
-    if(p.alt>(z<0?15:6))labels+='<text class="'+(z<0?'con-name':'zodiac-name')+'" x="'+n(p.x)+'" y="'+n(p.y)+'" text-anchor="middle">'+name+'</text>';
+    if(p.alt>(z<0?15:6))labels+='<text class="'+(z<0?'con-name':'zodiac-name '+(known?'known':'unknown'))+'" x="'+n(p.x)+'" y="'+n(p.y)+'" text-anchor="middle">'+name+'</text>';
   }
   const stars=skyData.stars.map(([a,d,mag,bv])=>{
     const p=place(a,d);
@@ -112,6 +114,12 @@ function dome(date,time,season){
       guide='<path class="asterism" d="M'+pts.map(p=>n(p.x)+' '+n(p.y)).join('L')+'Z"/><text class="asterism-name" x="'+n(mid('x'))+'" y="'+n(mid('y'))+'" text-anchor="middle">'+season.title+'</text>';
     }
   }
+  let finder='',find='';
+  if(focus!==null&&CENTERS[focus]){
+    const f=place(CENTERS[focus][0]*15,CENTERS[focus][1]),u=islands[focus],where=horizon(CENTERS[focus][0]*15,CENTERS[focus][1],days);
+    finder='<circle class="find-ring" cx="'+n(f.x)+'" cy="'+n(f.y)+'" r="16"/><circle class="find-ring second" cx="'+n(f.x)+'" cy="'+n(f.y)+'" r="16"/>';
+    find='<p class="find-note"><b>'+u.name+'</b>：請面向<b>'+direction(where.az)+'方</b>，'+height(where.alt)+'。'+(FAINT.has(focus)?'星星比較暗，要到很暗的地方才看得到。':'找最亮的星「'+u.star+'」。')+'圖上閃閃發光的圓圈就是它。</p>';
+  }
   const moon=moonAt(days),m=place(moon.ra,moon.dec);
   // 月亮每天位置不同，看季節星盤時不畫
   const moonDrawn=!season&&m.alt>0&&Math.abs(moon.phase-180)<165?moonShape(+n(m.x),+n(m.y),9,moon.phase)+'<text class="star-name" x="'+n(m.x)+'" y="'+n(m.y+21)+'" text-anchor="middle">月亮</text>':'';
@@ -119,15 +127,15 @@ function dome(date,time,season){
   return '<svg class="sky-dome" viewBox="-4 -4 408 412" role="img" aria-label="依真實星表繪製的星盤，圓心是頭頂，圓周是地平線。可以拖曳轉動">'+
     '<defs><radialGradient id="domeSky"><stop offset="0" stop-color="#07102a"/><stop offset=".75" stop-color="#0c1a3c"/><stop offset="1" stop-color="#1f3560"/></radialGradient></defs>'+
     '<g class="dome-turn"><circle class="dome-bg" cx="200" cy="200" r="'+R+'"/><circle class="dome-ring" cx="200" cy="200" r="'+R*2/3+'"/><circle class="dome-ring" cx="200" cy="200" r="'+R/3+'"/>'+
-    '<path class="dome-zenith" d="M195 200H205M200 195V205"/>'+lines+guide+stars+labels+names+moonDrawn+
+    '<path class="dome-zenith" d="M195 200H205M200 195V205"/>'+lines+guide+stars+labels+names+finder+moonDrawn+
     compass.map(([t,x,y])=>'<text class="dome-dir" x="'+x+'" y="'+y+'" text-anchor="middle">'+t+'</text>').join('')+'</g></svg>'+
     '<div class="dome-tools"><button type="button" class="btn" data-zoom="out" aria-label="縮小星盤">－ 縮小</button><span class="dome-level" aria-live="polite">100%</span><button type="button" class="btn" data-zoom="in" aria-label="放大星盤">＋ 放大</button></div>'+
     '<div class="dome-tools"><button type="button" class="btn" data-turn="-45" aria-label="星盤向左轉">↺ 左轉</button><button type="button" class="btn" data-turn="45" aria-label="星盤向右轉">右轉 ↻</button><button type="button" class="btn quiet" data-turn="reset">重置視角</button></div>'+
-    '<p class="dome-facing" aria-live="polite"></p>'+
+    '<p class="dome-facing" aria-live="polite"></p>'+find+'<p class="dome-legend">金色亮線是你已經認識的星座（'+state.completed+' / 12），淡淡的是還沒認識的。</p>'+
     (season?'':'<p class="moon-note">'+(moonDrawn?'今晚的月亮：<b>'+moon.name+'</b>':'這個時間看不到月亮（月相：'+moon.name+'）')+'</p>');
 }
 
-let tab='tonight',season='today',angle=0,hour=20,classCode='',timer=null,request=0;
+let tab='tonight',season='today',angle=0,hour=20,focus=null,classCode='',timer=null,request=0;
 const root=document.createElement('div');
 root.className='sky';
 
@@ -144,19 +152,21 @@ function tonightView(){
   const [,month,day]=date.split('-').map(Number);
   const hours=[...(info?[]:[['now','現在']]),[19,'晚上 7 點'],[20,'晚上 8 點'],[21,'晚上 9 點'],[23,'晚上 11 點'],[26,'凌晨 2 點']];
   const seasons=[['today','今天'],...Object.entries(SEASONS).map(([k,s])=>[k,s.name+'天'])];
-  return '<div class="sky-hours" role="group" aria-label="選擇季節"><b>季節</b>'+
+  const picks=list.slice(0,3).map(s=>islands[s.i].name).join('、');
+  const quick=info?'':'<div class="tonight-card"><button type="button" class="btn gold" data-tonight="1">✦ 一鍵看今晚的夜空</button><p>'+(daytime?'現在是白天，會帶你看今晚 8 點的夜空。':'今晚先找：<b>'+picks+'</b>')+'</p></div>';
+  return quick+'<div class="sky-hours" role="group" aria-label="選擇季節"><b>季節</b>'+
     seasons.map(([k,t])=>'<button type="button" class="btn" data-season="'+k+'" aria-pressed="'+(k===season)+'">'+t+'</button>').join('')+'</div>'+
     '<div class="sky-hours" role="group" aria-label="選擇觀星時間"><b>'+month+' 月 '+day+' 日</b>'+
     hours.map(([h,t])=>'<button type="button" class="btn" data-hour="'+h+'" aria-pressed="'+(h===hour)+'">'+t+'</button>').join('')+'</div>'+
     (daytime?'<p class="sky-day">現在是白天，太陽太亮看不到星星。這是此刻藏在藍天後面的星空。</p>':'')+
-    '<div class="sky-grid"><div class="panel">'+dome(date,time,info)+'<p class="sub">拖曳可以轉動星盤：把你面向的方向轉到下面，再舉到頭上對照。雙指開合或滾輪可以放大，放大後拖曳是移動畫面。金色是黃道星座。</p></div>'+
+    '<div class="sky-grid"><div class="panel">'+dome(date,time,info,focus)+'<p class="sub">拖曳可以轉動星盤：把你面向的方向轉到下面，再舉到頭上對照。雙指開合或滾輪可以放大，放大後拖曳是移動畫面。金色是黃道星座。</p></div>'+
     '<div class="panel">'+(info?'<div class="season-card"><h2>'+info.name+'季星空 · '+info.title+'</h2><p>'+info.tip+'</p></div><h3>這時看得到的黃道星座</h3>':
       '<h2>今晚找找看</h2><p class="sub">我的觀星紀錄：看過 <b>'+Object.keys(seen).length+'</b> / 12 個星座</p>')+'<ul class="sky-list">'+
     list.map(s=>{
       const u=islands[s.i];
       return '<li><div><h3>'+u.symbol+'︎ '+u.name+(s.i===list[0].i?'<span class="sky-tag">先找這個</span>':'')+'</h3>'+
         '<p>往<b>'+direction(s.az)+'方</b>看，'+height(s.alt)+'。'+(FAINT.has(s.i)?'星星比較暗，要到很暗的地方。':'找亮星「'+u.star+'」。')+'</p></div>'+
-        (info?'':'<button type="button" class="btn '+(seen[s.i]?'gold':'')+'" data-seen="'+s.i+'" aria-pressed="'+Boolean(seen[s.i])+'">'+(seen[s.i]?'✓ 看過了':'我看到了')+'</button>')+'</li>';
+        '<div class="sky-acts"><button type="button" class="btn '+(focus===s.i?'gold':'quiet')+'" data-find="'+s.i+'">帶我去找</button>'+(info?'':'<button type="button" class="btn '+(seen[s.i]?'gold':'')+'" data-seen="'+s.i+'" aria-pressed="'+Boolean(seen[s.i])+'">'+(seen[s.i]?'✓ 看過了':'我看到了')+'</button>')+'</div></li>';
     }).join('')+'</ul><p class="sub">晚上觀星請找大人陪同。雲多或光害強的時候看不到是正常的。</p></div></div>';
 }
 
@@ -216,6 +226,18 @@ function draw(){
     if(!root.isConnected){clearInterval(timer);return;}
     if(!document.hidden&&root.querySelector('.class-sky'))loadClass();
   },15000);
+}
+
+/* ── 帶我去找：把星盤轉到那個方向，再讓它閃一下 ── */
+function findIt(i){
+  const info=SEASONS[season],time=hour==='now'?nowHour():hour;
+  const date=info?today().slice(0,4)+'-'+info.day:today();
+  const spot=locate(i,date,time);
+  focus=i;
+  angle=((spot.az-180)%360+360)%360; // 讓那個方向轉到畫面下方，剛好是你面向的方向
+  view={zoom:1,x:200,y:202};
+  draw();
+  root.querySelector('.sky-dome')?.scrollIntoView({block:'center',behavior:calmMotion()?'auto':'smooth'});
 }
 
 /* ── 轉動星盤 ── */
@@ -311,9 +333,17 @@ root.addEventListener('click',e=>{
   const b=e.target.closest('button');
   if(!b)return;
   if(b.dataset.tab){tab=b.dataset.tab;draw();}
-  else if(b.dataset.hour){hour=b.dataset.hour==='now'?'now':Number(b.dataset.hour);const y=scrollY;draw();scrollTo(0,y);}
+  else if(b.dataset.find!==undefined)findIt(Number(b.dataset.find));
+  else if(b.dataset.tonight){
+    season='today';focus=null;
+    const t=nowHour();hour=t>6&&t<17.5?20:'now';
+    const time=hour==='now'?nowHour():hour;
+    const best=islands.map((u,i)=>locate(i,today(),time)).filter(s=>s.alt>15).sort((a,b)=>(FAINT.has(a.i)-FAINT.has(b.i))||b.alt-a.alt)[0];
+    if(best)findIt(best.i);else draw();
+  }
+  else if(b.dataset.hour){focus=null;hour=b.dataset.hour==='now'?'now':Number(b.dataset.hour);const y=scrollY;draw();scrollTo(0,y);}
   else if(b.dataset.season){
-    season=b.dataset.season;
+    season=b.dataset.season;focus=null;
     if(season!=='today'&&hour==='now')hour=20;
     const y=scrollY;draw();scrollTo(0,y);
   }

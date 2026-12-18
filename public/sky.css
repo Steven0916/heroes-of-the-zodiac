@@ -93,3 +93,18 @@
 .sky-dome .asterism-name{font-size:calc(13px / var(--zk,1))}
 .sky-dome .dome-dir{font-size:calc(15px / var(--zk,1))}
 .sky-dome text{stroke-width:calc(3px / var(--zk,1))}
+
+/* ── 帶我去找、一鍵看今晚、認識過的星座 ── */
+.sky-dome .con.zodiac.known{stroke:#ffd470;stroke-width:1.9;opacity:1;filter:drop-shadow(0 0 3px #ffc766)}
+.sky-dome .con.zodiac.unknown{stroke:#8fa3cc;stroke-width:1;opacity:.45}
+.sky-dome .zodiac-name.unknown{fill:#9fb3da;font-weight:600}
+.sky-dome .con.zodiac.pick{stroke:#fff3b0;stroke-width:2.8;opacity:1;filter:drop-shadow(0 0 6px #ffe08a)}
+.sky-dome .find-ring{fill:none;stroke:#ffe29a;stroke-width:2.2;transform-box:fill-box;transform-origin:center;animation:find-pulse 1.6s ease-out infinite}
+.sky-dome .find-ring.second{animation-delay:.8s}
+@keyframes find-pulse{0%{transform:scale(.5);opacity:1}100%{transform:scale(1.9);opacity:0}}
+html.calm .sky-dome .find-ring{animation:none}
+.find-note{margin:6px 0;padding:8px 12px;border-left:4px solid #ffe29a;border-radius:8px;background:#ffe29a1a}
+.dome-legend{margin:4px 0;text-align:center;font-size:.85rem;color:#cdbf9f}
+.tonight-card{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:0 0 12px}
+.tonight-card p{margin:0}
+.sky-acts{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
