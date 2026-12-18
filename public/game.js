@@ -182,11 +182,13 @@ function reliefReveal(u){
     const [x1,y1]=u.points[from],[x2,y2]=u.points[to];
     return '<line class="light-line" x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" style="transform-origin:'+x1+'px '+y1+'px;animation-delay:'+at.toFixed(2)+'s"/>';
   }).join('');
+  // 星光從四面八方飛來，聚到每顆星的位置
+  const motes=u.points.map(([x,y],i)=>'<b class="mote" aria-hidden="true" style="left:'+x+'%;top:'+y+'%;--fx:'+Math.round(Math.cos(i*2.4)*130)+'px;--fy:'+Math.round(Math.sin(i*2.4)*95)+'px;--from:'+Math.max(0,plan.lit[i]-.75).toFixed(2)+'s"></b>').join('');
   const stars=u.points.map(([x,y],i)=>'<span class="point light-star'+(i===u.bright?' bright':'')+'" style="left:'+x+'%;top:'+y+'%;--at:'+plan.lit[i].toFixed(2)+'s" aria-hidden="true">'+starGlyph(u,i)+(i===u.bright?'<i style="animation-delay:'+plan.end.toFixed(2)+'s">'+u.star+'</i>':'')+'</span>').join('');
   return '<figure class="relief-reveal" style="--palace-tone:'+u.color+'">'+
     '<div class="night-board reveal-board" role="img" aria-label="'+u.name+'星圖與神話浮雕。點亮的代表星為'+u.star+'。">'+
-    spaceDots()+'<div class="reveal-relief" style="--done:'+plan.end.toFixed(2)+'s" aria-hidden="true"><div class="pottery">'+portrait(u)+'</div></div>'+
-    '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+lines+'</svg>'+stars+'</div>'+
+    spaceDots()+'<span class="reward-halo" style="--end:'+plan.end.toFixed(2)+'s" aria-hidden="true"></span><span class="reward-halo second" style="--end:'+(plan.end+.3).toFixed(2)+'s" aria-hidden="true"></span><div class="reveal-relief" style="--done:'+plan.end.toFixed(2)+'s" aria-hidden="true"><div class="pottery">'+portrait(u)+'</div></div>'+
+    '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+lines+'</svg>'+motes+stars+'</div>'+
     '<div class="actions">'+button('replayStars','再看一次點亮','quiet')+'</div>'+
     '<figcaption><strong>'+u.relief+'與'+u.name+'星圖</strong><span>'+u.watch+' 浮雕是神話想像，星星位置依實際天空繪製。</span></figcaption></figure>';
 }
@@ -267,12 +269,12 @@ function roundSky(n,animated){
 function summit(){
   const n=state.restored;
   const done=n===12;
-  const guideLine=done?'你讓星圖重新完整，也把古人的故事和夜空中的線索一起帶了回來。雅典娜授予你星空旅人的稱號。':'由牡羊座開始，依照登宮順序，把十二道星光放回夜空。';
+  const guideLine=done?'你讓星圖重新完整，也把古人的故事和夜空中的線索一起帶了回來。雅典娜授予你星空旅人的稱號。':'點亮一閃一閃的那一個，把十二道星光一個一個放回夜空。';
   return '<section class="wrap scene"><div class="final">'+heading('終章 · 奧林帕斯山頂',done?'夜空重新完整':'修復宙斯的星圖')+
     '<div class="panel guide-owl">'+owl()+'<div><h3>'+ (done?'雅典娜授予旅人證書':'雅典娜的最後委託')+'</h3><p class="sub">'+guideLine+'</p><div class="actions">'+read(guideLine)+'</div></div></div>'+
     roundSky(n,done)+
     (done?'<section class="cert" id="certificate"><p class="eyebrow">奧林帕斯山 · 雅典娜頒授</p><div class="seal" aria-hidden="true">✦</div><h2>星空旅人證書</h2><p class="name">'+escapeHtml(name())+'</p><p>已通過奧林帕斯黃道十二宮，集齊星光並依黃道傳統順序修復星空地圖。</p><div class="actions">'+button('print','列印證書','gold')+'</div></section><div class="actions">'+navButton('journal','回冒險日記')+navButton('sanctuary','再看十二宮','quiet')+'</div>':
-    '<div class="panel"><h2 tabindex="-1">星光排列</h2><div class="final-slots" aria-label="依序放置的十二個位置">'+islands.map((u,i)=>'<div class="final-slot '+(i<n?'placed':'')+'"><small>第 '+(i+1)+' 道</small>'+(i<n?'<strong>'+u.name+'</strong>':'<span>尚未放置</span>')+'</div>').join('')+'</div><div class="final-choices" aria-label="可選星光">'+finalOrder.map(i=>'<button class="btn" data-finale="'+i+'" type="button" '+(i<n?'disabled':'')+'>'+islands[i].name+'</button>').join('')+'</div><p class="feedback" id="summitFeedback" role="status">'+(summitHint||'已放回 '+n+' / 12 道星光。')+'</p><div class="actions">'+button('summitClue','查看下一道線索','quiet')+navButton('sanctuary','查看十二宮','quiet')+'</div></div>')+'</div></section>';
+    '<div class="panel"><h2 tabindex="-1">星光排列</h2><div class="final-slots" aria-label="依序放置的十二個位置">'+islands.map((u,i)=>'<div class="final-slot '+(i<n?'placed':'')+'"><small>第 '+(i+1)+' 道</small>'+(i<n?'<strong>'+u.name+'</strong>':'<span>尚未放置</span>')+'</div>').join('')+'</div><div class="final-choices" aria-label="可選星光">'+finalOrder.map(i=>'<button class="btn'+(i===n?' glow-next':'')+'" data-finale="'+i+'" type="button" '+(i<n?'disabled':'')+'>'+islands[i].name+'</button>').join('')+'</div><p class="feedback" id="summitFeedback" role="status">'+(summitHint||'已放回 '+n+' / 12 道星光。')+'</p><div class="actions">'+button('summitClue','查看下一道線索','quiet')+navButton('sanctuary','查看十二宮','quiet')+'</div></div>')+'</div></section>';
 }
 function render(focus=false){
   countNode.textContent='✦ 星光 '+state.completed+' / 12';
@@ -388,7 +390,7 @@ function placeStar(i){
   if(i!==state.restored){
     voyageAudio.answer('wrong');
     const prev=state.restored?islands[state.restored-1].name:null;
-    summitHint=prev?'回想登宮順序。下一道星光緊接在'+prev+'之後。':'由傳統十二星座的第一座牡羊座開始。';
+    summitHint='找找看，一閃一閃發光的那一個！';
     document.querySelector('#summitFeedback').textContent=summitHint;return;
   }
   state.restored++;
