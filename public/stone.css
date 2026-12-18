@@ -1,0 +1,48 @@
+/* ── 按鈕：石板和青銅 ── */
+:root{
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+  --grain-dark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .22 0 0 0 0 .08 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.btn{
+  background:var(--grain),linear-gradient(#4b566a,#333c4d 52%,#262d3b);
+  border:1px solid #7c879b;border-bottom-color:#4a5366;
+  color:#f4ecd8;text-shadow:0 1px 1px #0009;
+  box-shadow:inset 0 1px 0 #ffffff3d,inset 0 -2px 4px #0006,inset 0 0 0 1px #0000002e,0 3px 0 #131925,0 8px 14px #0006;
+}
+.btn:hover:not(:disabled){filter:brightness(1.1);box-shadow:inset 0 1px 0 #ffffff55,inset 0 -2px 4px #0006,inset 0 0 0 1px #0000002e,0 5px 0 #131925,0 12px 20px #0007}
+.btn:active:not(:disabled){transform:translateY(3px);filter:brightness(.92);box-shadow:inset 0 4px 9px #000a,inset 0 0 0 1px #0000004d,0 0 0 #131925}
+.btn.quiet{background:var(--grain),linear-gradient(#303949,#232a37);border-color:#5b6579;box-shadow:inset 0 1px 0 #ffffff22,inset 0 -2px 4px #0005,0 2px 0 #0f141e}
+.btn.gold{
+  background:var(--grain),linear-gradient(172deg,#f6e3ae,#dcb56c 48%,#a67c3c);
+  border:1px solid #fff0c2;border-bottom-color:#8a6430;
+  color:#2a1a06;text-shadow:0 1px 0 #fff6;
+  box-shadow:inset 0 1px 0 #fffc,inset 0 -3px 5px #6d4a1c88,inset 0 0 0 1px #7a56207a,0 3px 0 #62421a,0 9px 20px #e0a64a55;
+}
+.btn.gold:active:not(:disabled){box-shadow:inset 0 4px 9px #5a3c1099,inset 0 0 0 1px #7a56207a,0 0 0 #62421a}
+.btn:disabled{filter:grayscale(.5) brightness(.8)}
+.music-list [aria-pressed=true]{background:var(--grain),linear-gradient(172deg,#f6e3ae,#dcb56c 48%,#a67c3c)}
+
+/* ── 對話框：羊皮紙 ── */
+dialog:not(#drawer):not(#projector){
+  color:#3b2a14;
+  background:var(--grain-dark),radial-gradient(ellipse at 50% 45%,#f6e8c6,#ecd7a6 62%,#cfa76a);
+  border:1px solid #7c5a2a;border-radius:6px;
+  box-shadow:inset 0 0 0 5px #f6e8c6,inset 0 0 0 6px #b48a4a88,inset 0 0 46px #8a5a2099,0 22px 60px #000b;
+}
+dialog:not(#drawer):not(#projector) :where(h1,h2,h3,p,li,label,legend,dt,dd,small,.sub,.eyebrow,.feedback,output,blockquote,strong){color:#3b2a14}
+dialog:not(#drawer):not(#projector) :where(h1,h2,h3){font-family:var(--serif,serif);color:#5a3510;text-shadow:0 1px 0 #fff8}
+dialog:not(#drawer):not(#projector) .eyebrow{color:#8a5a20}
+dialog:not(#drawer):not(#projector) :where(select,input,textarea){color:#3b2a14;background:#fff8e4;border:1px solid #9c7a42;border-radius:6px}
+dialog:not(#drawer):not(#projector) blockquote{background:#8a5a2014}
+dialog:not(#drawer):not(#projector) .btn.quiet{color:#f4ecd8}
+@media(max-width:700px),(max-height:500px){
+  dialog:not(#drawer):not(#projector){border-radius:20px 20px 0 0;box-shadow:inset 0 0 0 5px #f6e8c6,inset 0 0 0 6px #b48a4a88,inset 0 0 40px #8a5a2099,0 -12px 40px #000a}
+}
+#musicDialog{background:var(--grain-dark),radial-gradient(ellipse at 50% 45%,#f6e8c6,#ecd7a6 62%,#cfa76a)}
+
+/* ── 故事對話：羊皮紙卷 ── */
+.talk-panel .line-dialogue blockquote{
+  color:#3b2a14;background:var(--grain-dark),linear-gradient(#f3e2b8,#e8d09c);
+  border:1px solid #8a6a38;border-radius:4px;padding:14px 18px;
+  box-shadow:inset 0 0 22px #8a5a2077,0 6px 14px #0006;text-shadow:0 1px 0 #fff6;
+}
