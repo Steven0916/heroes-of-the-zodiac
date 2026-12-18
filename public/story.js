@@ -11,7 +11,7 @@
       '<button class="btn gold" type="button" data-reply="0">'+more[0]+'</button><button class="btn" type="button" data-reply="1">'+more[1]+'</button>';
     return '<div class="vn" style="--palace-tone:'+u.color+'">'+
       '<div class="vn-stage" aria-label="你和'+escapeHtml(u.speaker)+'面對面">'+
-        '<div class="vn-actor player"><div class="fig"><div class="frame">'+avatar(state.avatar)+'</div><span class="drop"></span></div><p class="nametag">'+escapeHtml(name())+'</p></div>'+
+        '<div class="vn-actor player"><div class="fig"><div class="frame" role="img" aria-label="你的角色">'+potteryHero(state.avatar)+'</div><span class="drop"></span></div><p class="nametag">'+escapeHtml(name())+'</p></div>'+
         '<div class="vn-actor npc"><div class="fig">'+art(u)+'<span class="drop"></span></div><p class="nametag">'+escapeHtml(u.speaker)+'</p></div>'+
         '<i class="spark s1"></i><i class="spark s2"></i><i class="spark s3"></i>'+
       '</div>'+
