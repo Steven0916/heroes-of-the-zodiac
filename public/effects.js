@@ -26,7 +26,7 @@
   path.className='ember-path';
   path.setAttribute('role','img');
   path.innerHTML=Array.from({length:12},(_,i)=>'<span style="--n:'+i+'" aria-hidden="true"><i></i></span>').join('');
-  header.append(path);
+  // 上方的星火列已取消；點亮星火改在首頁神殿的時鐘上播放
   let litShown=0;
   function embers(){
     const done=Math.max(0,Math.min(12,state.completed));

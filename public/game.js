@@ -64,7 +64,7 @@ const zodiacPaths=[
 const symbol=u=>'<svg class="zglyph" aria-hidden="true" viewBox="0 0 24 24"><path d="'+zodiacPaths[u.i]+'" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const templeIcon='<svg class="temple-icon" viewBox="0 0 48 36" aria-hidden="true"><path class="temple-roof" d="M1 13 24 2l23 11-3 4H4Z"/><path class="temple-columns" d="M8 17h5v12H8zm9 0h5v12h-5zm9 0h5v12h-5zm9 0h5v12h-5z"/><path class="temple-steps" d="M5 29h38v3H5zm-3 3h44v2H2z"/><path class="temple-inlay" d="m24 6 14 7H10z"/></svg>';
 const labels=['抵達','聽故事','認星星','玩小遊戲','拿星光'];
-let page='home',introStep=0,current=0,chapter=null,replay=false,transit=null,climbTimer=null,suspendedPage=null,notedIsland=0;
+let igniting=false,page='home',introStep=0,current=0,chapter=null,replay=false,transit=null,climbTimer=null,suspendedPage=null,notedIsland=0;
 let islandHint='',summitHint='';
 // 朗讀的實作在 voice.js
 function stopReading(){narrator.stop();}
@@ -74,14 +74,16 @@ function show(newPage){
   clearTimeout(climbTimer);
   if(newPage!==page)stopReading();
   page=newPage;
+  if(newPage!=='home')igniting=false;
   render(true);
 }
 function updateChapter(){
   if(!replay){state.draft=chapter;save();}
 }
 function homeView(){
-  const action=button(state.ready?'resume':'begin','開始冒險','gold');
-  return '<section class="mast"><div class="wrap hero"><div class="hero-body"><p class="eyebrow">月夜聖域 · 十二宮大冒險</p><h1 tabindex="-1">英雄<span>星座冒險</span></h1><p class="lead">風暴打碎了星空地圖。<br>登上十二宮，把星光找回來。</p><div class="actions">'+action+'</div><p class="hero-note">'+(state.ready?escapeHtml(name())+'，已尋回 '+state.completed+' / 12 道星光。':'適合國小 3～6 年級 · 可使用觸控或鍵盤操作')+'</p></div><figure class="temple-frame" role="img" aria-label="雷雲籠罩的古希臘星空神殿，星象盤仍泛著藍光"><figcaption>奧林帕斯山 · 風暴之夜</figcaption></figure></div></section>'+
+  // 剛領完星光：回到神殿，看新的一簇火焰在時鐘上點燃
+  const action=igniting?button('skipClimb',state.completed===12?'前往山頂':'前往下一宮','gold'):button(state.ready?'resume':'begin','開始冒險','gold');
+  return '<section class="mast"><div class="wrap hero"><div class="hero-body"><p class="eyebrow">'+(igniting?'星火點燃了':'月夜聖域 · 十二宮大冒險')+'</p><h1 tabindex="-1">'+(igniting?'第 '+state.completed+' 道<span>星火</span>':'英雄<span>星座冒險</span>')+'</h1><p class="lead">'+(igniting?(state.completed===12?'十二道星火全部亮起，<br>神殿的時鐘重新轉動了！':'神殿時鐘上的火焰又亮了一簇，<br>繼續往下一宮前進吧。'):'風暴打碎了星空地圖。<br>登上十二宮，把星光找回來。')+'</p><div class="actions">'+action+'</div><p class="hero-note">'+(state.ready?escapeHtml(name())+'，已尋回 '+state.completed+' / 12 道星光。':'適合國小 3～6 年級 · 可使用觸控或鍵盤操作')+'</p></div><figure class="temple-frame" role="img" aria-label="雷雲籠罩的古希臘星空神殿，星象盤仍泛著藍光"><figcaption>奧林帕斯山 · 風暴之夜</figcaption></figure></div></section>'+
     '<div class="wrap home-strip"><article><em aria-hidden="true">⌖</em><div><b>登上十二座宮殿</b><span>一座一座宮殿，認識十二個星座。</span></div></article><article><em aria-hidden="true">✧</em><div><b>讀懂星圖</b><span>聽神話、連星星、辨認亮星。</span></div></article><article><em aria-hidden="true">❖</em><div><b>重建整片夜空</b><span>將星光送回奧林帕斯山。</span></div></article></div>';
 }
 function avatar(n){
@@ -391,10 +393,8 @@ function claim(){
   state.draft=freshDraft();
   save();
   announce('已獲得'+islands[current].name+'徽章及'+islands[current].token+'，已點燃 '+state.completed+' / 12 道星火。');
-  transit={from:current,to:state.completed};
-  const reduced=calmMotion();
-  show('transit');voyageAudio.ascend(reduced);
-  climbTimer=setTimeout(finishTravel,reduced?600:1610);
+  transit=null;igniting=true;
+  show('home');voyageAudio.answer('solved',state.completed-1);
 }
 function placeStar(i){
   if(state.completed!==12||state.restored===12)return;
