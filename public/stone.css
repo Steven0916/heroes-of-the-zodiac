@@ -70,39 +70,47 @@ details.more>summary::before{content:"＋";font-weight:900}
 details.more[open]>summary::before{content:"－"}
 details.more[open]>summary{margin-bottom:8px}
 
-/* ── 和角色聊天、立體舞台 ── */
-.chat-grid{grid-template-columns:minmax(220px,.8fr) minmax(0,1.2fr);align-items:start}
-.chat-stage{display:grid;justify-items:center;gap:6px}
-.stage3d{--rx:0deg;--ry:0deg;position:relative;width:100%;height:clamp(240px,46vh,420px);display:grid;place-items:center;perspective:900px;overflow:visible}
-.stage3d .plate{position:absolute;width:86%;aspect-ratio:1;max-height:92%;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--palace-tone) 55%,#fff3) 0,color-mix(in srgb,var(--palace-tone) 22%,transparent) 55%,transparent 72%);transform:translateZ(-60px) scale(1.1);filter:blur(2px)}
-.stage3d .floor{position:absolute;bottom:3%;width:62%;height:9%;border-radius:50%;background:radial-gradient(ellipse,#000a,transparent 70%);transform:rotateX(70deg)}
-.sway{transform-style:preserve-3d;animation:stage-sway 7s ease-in-out infinite}
-.actor{position:relative;transform-style:preserve-3d;transform:rotateX(var(--rx)) rotateY(var(--ry));transition:transform .18s ease-out;width:min(260px,62vw)}
-.actor .artbox{aspect-ratio:1;width:100%;border-radius:18px;transform:translateZ(46px);box-shadow:0 18px 34px #000b,0 0 0 2px #e2c485,0 0 36px color-mix(in srgb,var(--palace-tone) 60%,transparent)}
-.actor .artbox .portrait{animation:hero-breathe 4.4s ease-in-out infinite}
-.spark{position:absolute;width:10px;height:10px;border-radius:50%;background:#fff3c8;box-shadow:0 0 12px 4px #ffc766;transform:translateZ(110px);animation:spark-float 3.6s ease-in-out infinite}
-.spark.s1{left:-6%;top:18%}.spark.s2{right:-8%;top:44%;animation-delay:-1.2s}.spark.s3{left:10%;bottom:6%;animation-delay:-2.2s}
-.stage-name{margin:0;text-align:center;font-family:var(--serif,serif);font-weight:700;color:#f3dca6}
-.stage3d.talking .artbox{animation:talk-bob .32s ease-in-out infinite alternate}
-@keyframes stage-sway{0%,100%{transform:rotateY(-7deg)}50%{transform:rotateY(7deg)}}
-@keyframes spark-float{0%,100%{translate:0 0;opacity:.35}50%{translate:0 -16px;opacity:1}}
-@keyframes talk-bob{from{transform:translateZ(46px) translateY(0)}to{transform:translateZ(46px) translateY(-4px) scale(1.012)}}
-.chat-panel{display:grid;gap:10px}
-.chat-log{display:flex;flex-direction:column;gap:10px;max-height:min(46vh,420px);overflow-y:auto;padding:4px 2px;scroll-behavior:smooth}
-.bubble{max-width:88%;padding:10px 14px;border-radius:16px;position:relative}
-.bubble p{margin:0}
-.bubble.npc{align-self:flex-start;color:#3b2a14;background:var(--grain-dark),linear-gradient(#f3e2b8,#e8d09c);border:1px solid #8a6a38;border-bottom-left-radius:4px;box-shadow:inset 0 0 18px #8a5a2066,0 4px 10px #0005}
-.bubble.npc small{display:block;font-weight:800;color:#8a5a20;margin-bottom:2px}
-.bubble.me{align-self:flex-end;display:flex;align-items:center;gap:8px;color:#f4ecd8;background:linear-gradient(#35507f,#243a63);border:1px solid #7c9bd0;border-bottom-right-radius:4px}
-.bubble.me .avatar-art{width:34px;height:34px;flex:none}
-.bubble.newest{animation:bubble-pop .3s ease-out}
-@keyframes bubble-pop{from{opacity:0;transform:translateY(8px) scale(.96)}}
-.chat-replies{display:flex;flex-wrap:wrap;gap:8px}
+/* ── 面對面對話：左邊是你，右邊是宮殿角色，對話框在下方 ── */
+.vn{display:grid;gap:0;max-width:1000px;margin-inline:auto}
+.vn-stage{--sh:clamp(250px,40vh,360px);--rx:0deg;--ry:0deg;position:relative;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr);align-items:end;gap:2%;height:var(--sh);padding:0 4% 22px;border:2px solid #b08d57;border-bottom:0;border-radius:14px 14px 0 0;overflow:hidden;perspective:900px;
+  background:radial-gradient(ellipse 60% 70% at 70% 45%,color-mix(in srgb,var(--palace-tone) 40%,transparent),transparent 70%),linear-gradient(#141c38aa,#0b1126cc 62%,#241c14 62.2%,#3a2c1e)}
+.vn-stage::before{content:"";position:absolute;left:0;right:0;bottom:0;height:38%;background:repeating-linear-gradient(90deg,#ffffff0a 0 2px,transparent 2px 90px);pointer-events:none}
+.vn-actor{position:relative;min-height:0;display:grid;justify-items:center;gap:6px;transform-style:preserve-3d;transition:filter .3s,transform .3s}
+.vn-actor .fig{position:relative;width:min(250px,100%,calc(var(--sh) - 112px));transform-style:preserve-3d;animation:vn-idle 5s ease-in-out infinite}
+.vn-actor.player .fig{transform:rotateY(calc(18deg + var(--ry)*.5)) rotateX(var(--rx))}
+.vn-actor.npc .fig{transform:rotateY(calc(-18deg + var(--ry)*.5)) rotateX(var(--rx));animation-delay:-2.5s}
+.vn-actor.player .avatar-art{display:block;width:min(190px,100%,calc((var(--sh) - 104px) / 1.95));margin-inline:auto;filter:drop-shadow(0 14px 14px #000b)}
+.vn-actor.player .avatar-art svg{width:100%;height:auto;display:block}
+.vn-actor .artbox{aspect-ratio:1;width:100%;border-radius:16px;box-shadow:0 16px 28px #000b,0 0 0 2px #e2c485,0 0 30px color-mix(in srgb,var(--palace-tone) 60%,transparent)}
+.vn-actor .artbox .portrait{animation:hero-breathe 4.4s ease-in-out infinite}
+.vn-actor .drop{position:absolute;bottom:-8px;width:70%;height:14px;border-radius:50%;background:radial-gradient(ellipse,#000b,transparent 70%)}
+.vn-actor .nametag{margin:0;padding:2px 12px;border-radius:99px;background:#0b1126cc;border:1px solid #b08d57;color:#f3dca6;font-weight:700;font-size:.9rem}
+.vn-stage:not(.hero-speaking) .vn-actor.player,.vn-stage.hero-speaking .vn-actor.npc{filter:brightness(.62) saturate(.8)}
+.vn-stage.hero-speaking .vn-actor.player,.vn-stage:not(.hero-speaking) .vn-actor.npc{transform:translateY(-6px)}
+.vn-actor.npc.talking .artbox{animation:talk-bob .32s ease-in-out infinite alternate}
+.vn-actor.player.talking .avatar-art{animation:talk-bob .32s ease-in-out infinite alternate}
+@keyframes vn-idle{0%,100%{translate:0 0}50%{translate:0 -4px}}
+@keyframes talk-bob{from{translate:0 0}to{translate:0 -5px}}
+.spark{position:absolute;width:9px;height:9px;border-radius:50%;background:#fff3c8;box-shadow:0 0 12px 4px #ffc766;animation:spark-float 3.6s ease-in-out infinite;pointer-events:none}
+.spark.s1{left:44%;top:18%}.spark.s2{left:52%;top:40%;animation-delay:-1.2s}.spark.s3{left:48%;top:62%;animation-delay:-2.2s}
+@keyframes spark-float{0%,100%{translate:0 0;opacity:.3}50%{translate:0 -16px;opacity:1}}
+.vn-box{position:relative;display:grid;gap:8px;padding:22px 20px 14px;border:2px solid #b08d57;border-radius:0 0 14px 14px;color:#3b2a14;
+  background:var(--grain-dark),linear-gradient(#f6e8c6,#e9d4a2);box-shadow:inset 0 0 30px #8a5a2077,0 12px 24px #0007}
+.vn-name{position:absolute;top:-17px;left:20px;margin:0;padding:3px 18px;border-radius:8px;background:linear-gradient(172deg,#f6e3ae,#dcb56c 48%,#a67c3c);border:1px solid #fff0c2;color:#2a1a06;font:800 1.05rem var(--serif,serif);box-shadow:0 3px 8px #0006}
+.vn-box .say{margin:0;min-height:3.4em;font-size:max(1.25rem,20px);line-height:1.7;color:#3b2a14}
+.vn-box .say::after{content:"▼";margin-left:6px;font-size:.7em;color:#8a5a20;animation:next-blink 1s steps(2) infinite}
+.vn-box.typing .say::after,.vn-box.replying .say::after{content:""}
+@keyframes next-blink{50%{opacity:0}}
+.vn-replies{display:flex;flex-wrap:wrap;gap:8px}
+.vn-box.replying .vn-replies{visibility:hidden}
+.vn-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.vn-tools .btn{min-height:44px}
+.vn-box.replying .say{color:#1d3f78}
+.vn .story-note{margin:0;color:#5a3a12}
 @media(max-width:760px){
-  .chat-grid{grid-template-columns:1fr}
-  .stage3d{height:210px}
-  .actor{width:170px}
-  .chat-log{max-height:40vh}
+  .vn-stage{--sh:clamp(220px,34vh,300px);padding:0 3% 20px}
+  .vn-actor.player .avatar-art{width:min(130px,100%,calc((var(--sh) - 104px) / 1.95))}
+  .vn-box .say{font-size:1.15rem}
 }
-@media(prefers-reduced-motion:reduce){.sway,.spark,.actor .artbox .portrait,.stage3d.talking .artbox,.bubble.newest{animation:none!important}}
-html.calm .sway,html.calm .spark,html.calm .stage3d.talking .artbox,html.calm .bubble.newest{animation:none!important}
+@media(prefers-reduced-motion:reduce){.vn-actor .fig,.spark,.vn-actor .artbox .portrait,.vn-actor.talking .artbox,.vn-actor.talking .avatar-art,.vn-box .say::after{animation:none!important}}
+html.calm .vn-actor .fig,html.calm .spark,html.calm .vn-actor.talking .artbox,html.calm .vn-actor.talking .avatar-art,html.calm .vn-box .say::after{animation:none!important}
