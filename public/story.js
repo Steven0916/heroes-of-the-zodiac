@@ -41,9 +41,9 @@
   });
 
   // 對話一個字一個字打出來；點一下對話框會直接顯示完
-  let typer=null;
+  let typer=null,finishNow=null;
   function afterRender(){
-    clearInterval(typer);
+    clearInterval(typer);finishNow=null;
     const box=document.querySelector('#islandContent .vn-box'),say=box?.querySelector('.say');
     // 對話框如果跑到畫面外，捲回來讓人看得到
     const r=box?.getBoundingClientRect();
@@ -51,7 +51,8 @@
     if(!say||calmMotion())return;
     const npc=document.querySelector('.vn-actor.npc'),full=say.dataset.full;
     let i=0;
-    const finish=()=>{clearInterval(typer);say.textContent=full;box.classList.remove('typing');npc?.classList.remove('talking');};
+    const finish=()=>{clearInterval(typer);say.textContent=full;box.classList.remove('typing');npc?.classList.remove('talking');finishNow=null;};
+    finishNow=finish;
     say.textContent='';
     box.classList.add('typing');npc?.classList.add('talking');
     typer=setInterval(()=>{
@@ -59,8 +60,15 @@
       say.textContent=full.slice(0,++i);
       if(i>=full.length)finish();
     },38);
-    box.addEventListener('click',e=>{if(!e.target.closest('button'))finish();},{once:true});
   }
+  // 直接點對話框：還在打字就顯示完整句，打完了就換下一句（最後一句要按「我記住了」才會往下）
+  document.addEventListener('click',e=>{
+    const box=e.target.closest?.('.vn-box');
+    if(!box||e.target.closest('button')||page!=='island'||chapter.stage!==1||waiting)return;
+    if(finishNow){finishNow();return;}
+    if(box.classList.contains('replying'))return;
+    if(chapter.line<islands[current].dialogue.length-1)sceneActions.nextLine();
+  });
   const original=window.updateIsland;
   window.updateIsland=function(...args){original.apply(this,args);afterRender();};
   document.addEventListener('zodiac:rendered',afterRender);

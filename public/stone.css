@@ -115,3 +115,4 @@ details.more[open]>summary{margin-bottom:8px}
 html.calm .vn-actor .fig,html.calm .spark,html.calm .vn-actor.talking .artbox,html.calm .vn-actor.talking .frame,html.calm .vn-box .say::after{animation:none!important}
 .vn-actor .nametag{max-width:100%;text-align:center;line-height:1.3}
 @media(max-width:760px){.vn-actor .nametag{font-size:.78rem;padding:2px 8px}}
+.vn-box{cursor:pointer}
