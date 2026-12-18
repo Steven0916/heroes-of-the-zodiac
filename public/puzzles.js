@@ -182,12 +182,12 @@ function puzzlePanel(u,chapter,feedback){
   const q=puzzleFor(u,chapter.puzzle),w=chapter.work;
   let body;
   if(w.done){
-    body='<div class="result" id="puzzleResult"><p class="rating" aria-label="'+w.rating+' 顆星，共 3 顆">'+starsLabel(w.rating)+'</p><b>解謎完成</b><p><strong>答案解說</strong> '+q.explain+'</p></div><div class="actions">'+button('nextPuzzle',chapter.puzzle===2?'取得星光':'前往下一關','gold')+read('解謎完成，獲得 '+w.rating+' 顆星。'+q.explain)+'</div>';
+    body='<div class="result" id="puzzleResult"><p class="rating" aria-hidden="true">✦</p><b>你認識了！</b><p><strong>小知識</strong> '+q.explain+'</p></div><div class="actions">'+button('nextPuzzle',chapter.puzzle===2?'取得星光':'下一個小遊戲','gold')+read('你認識了！小知識。'+q.explain)+'</div>';
   }else{
     const layout={connect:connectView,fill:fillView,order:orderView,bright:brightView,extra:extraView}[q.type];
     const choices='<div class="choices">'+(q.options??[]).map((s,i)=>'<button class="btn" type="button" data-pick="'+i+'">'+escapeHtml(s)+'</button>').join('')+'</div>';
     body=(layout?layout(q,w):(q.target?puzzleChart(q.target,'辨識用的星圖'):'')+choices)+
       '<p class="feedback" id="islandFeedback" role="status">'+(feedback||(w.hints?hintFor(q,w,w.hints):''))+'</p><div class="actions">'+button('puzzleHint',w.hints===0?'貓頭鷹提示 · 看方向':w.hints===1?'貓頭鷹提示 · 縮小範圍':'重看提示','quiet')+read(puzzleSpeech(q,w))+(q.type==='myth'?button('reviewStory','再聽一次故事','quiet'):button('review','再看一次星星','quiet'))+'</div>';
   }
-  return '<section class="panel" id="puzzle"><p class="eyebrow">第 '+(chapter.puzzle+1)+' / 3 關 · '+puzzleNames[q.type]+'</p><h2 tabindex="-1">'+q.prompt+'</h2>'+body+'</section>';
+  return '<section class="panel" id="puzzle"><p class="eyebrow">小遊戲 '+(chapter.puzzle+1)+' / 3 · '+puzzleNames[q.type]+'</p><h2 tabindex="-1">'+q.prompt+'</h2>'+body+'</section>';
 }

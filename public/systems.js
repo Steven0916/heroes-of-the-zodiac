@@ -170,7 +170,7 @@ const fonts=['標準','大字','特大字'];
 const reportThreshold=.75;
 const percent=(right,total)=>total?Math.round(100*right/total)+'%':'—';
 const totalStars=()=>state.ratings.flat().reduce((sum,n)=>sum+n,0);
-const pageBack=()=>'<div class="actions page-back">'+button('returnVoyage','返回挑戰','quiet')+'</div>';
+const pageBack=()=>'<div class="actions page-back">'+button('returnVoyage','回到冒險','quiet')+'</div>';
 function updateControls(){
   document.documentElement.style.setProperty('--voyage-font',([100,112.5,125][state.font]??100)+'%');
   const font=document.querySelector('#fontSetting');
@@ -201,27 +201,20 @@ function canReadIsland(i){
 }
 function islandNotes(u){
   return '<section class="wrap scene">'+heading('冒險日記',u.palace+' · '+u.name)+
-    '<div class="actions page-back">'+navButton('journal','返回冒險日記','quiet')+button('returnVoyage','返回挑戰','quiet')+'</div>'+
+    '<div class="actions page-back">'+navButton('journal','返回冒險日記','quiet')+button('returnVoyage','回到冒險','quiet')+'</div>'+
     '<div class="island-grid"><section class="panel"><p class="eyebrow">故事時間 · 希臘神話</p><h2>'+u.speaker+'</h2>'+art(u)+'<ol class="story-lines">'+u.dialogue.map(line=>'<li>'+line+'</li>').join('')+'</ol><p class="sub">'+u.takeaway+'</p><div class="actions">'+readAll(u)+'</div></section>'+
     '<section class="panel"><p class="eyebrow">星空小秘密</p><h2>'+u.name+'的星空筆記</h2>'+starBoard(u)+starFacts(u)+'<p class="sub">'+u.clue+' 星圖依實際星星位置繪製，北方在上、東方在左；星星越大代表看起來越亮。</p><div class="actions">'+read(u.name+'。'+u.clue+' '+u.position+' 代表亮星是'+u.star+'。最佳觀測時節是'+u.windson+'。')+'</div></section></div></section>';
 }
 function reportView(){
-  const total=state.stats.reduce((sum,s)=>sum+s.total,0);
-  const right=state.stats.reduce((sum,s)=>sum+s.right,0);
-  const recap=islands.filter(u=>{
-    const s=state.stats[u.i];
-    return s.total&&s.right/s.total<reportThreshold;
-  });
-  const average=total?percent(right,total):'尚無紀錄';
-  const summary=total?'已完成 '+total+' 次關卡練習。一次就過關 '+average+'。':'快去闖關，戰績就會出現在這裡！';
-  return '<section class="wrap scene">'+heading('我的紀錄','冒險戰績','看看你闖了幾關、拿了幾顆星！')+pageBack()+
-    '<div class="system-summary"><article class="panel"><b>一次就過關</b><strong>'+average+'</strong></article><article class="panel"><b>闖過的關卡</b><strong>'+total+' 關次</strong></article><article class="panel"><b>收集到的星星</b><strong>'+totalStars()+' / 108 ★</strong></article></div>'+
-    '<section class="panel report-review"><h2>再挑戰看看</h2><p class="sub">'+(recap.length?'這幾個星座很愛躲，點一下再去會會它們。':total?'目前沒有低於 75% 的星座。':'等完成幾關後，就能在這裡看到適合回顧的星座。')+'</p>'+
-    (recap.length?'<div class="actions">'+recap.map(u=>'<button class="btn gold" type="button" data-review="'+u.i+'">'+u.name+'</button>').join('')+'</div>':'')+'<div class="actions">'+read(summary)+'</div></section>'+
-    '<section class="panel report-wrap"><h2>各星座的答題紀錄</h2><div class="report-scroll" tabindex="0" aria-label="各星座答題紀錄表"><table class="report-table"><thead><tr><th scope="col">星座</th><th scope="col">首次正確 / 完成關次</th><th scope="col">正確率</th><th scope="col">狀態</th></tr></thead><tbody>'+islands.map(u=>{
-      const s=state.stats[u.i],review=s.total&&s.right/s.total<reportThreshold;
-      return '<tr><th scope="row">'+(canReadIsland(u.i)?'<button type="button" data-review="'+u.i+'">'+u.name+'</button>':u.name)+'</th><td>'+s.right+' / '+s.total+'</td><td>'+percent(s.right,s.total)+'</td><td class="'+(review?'review-mark':'')+'">'+(s.total?review?'再挑戰看看':'表現穩定':'尚無紀錄')+'</td></tr>';
-    }).join('')+'</tbody></table></div></section></section>';
+  const known=islands.filter(u=>u.i<state.completed);
+  const summary='你已經認識 '+known.length+' 個星座。'+(known.length?known.map(u=>u.name).join('、')+'。':'去宮殿裡交朋友吧！');
+  return '<section class="wrap scene">'+heading('我的收藏','星座圖鑑','認識的星座，都會收在這裡。')+pageBack()+
+    '<div class="system-summary"><article class="panel"><b>認識的星座</b><strong>'+known.length+' / 12</strong></article><article class="panel"><b>找到的亮星</b><strong>'+known.length+' 顆</strong></article><article class="panel"><b>聽過的故事</b><strong>'+Math.min(state.visited,12)+' 個</strong></article></div>'+
+    '<div class="actions">'+read(summary)+'</div>'+
+    '<div class="journal">'+islands.map(u=>{
+      const done=u.i<state.completed;
+      return '<article class="panel '+(done?'':'locked')+'">'+(done?'<span class="seal" aria-hidden="true">'+symbol(u)+'</span>':sealed(u.i))+'<h3>'+u.name+'</h3>'+(done?'<p class="sub">代表亮星：'+u.star+'</p><p class="sub">'+u.clue+'</p><div class="journal-actions">'+(canReadIsland(u.i)?'<button class="btn" type="button" data-review="'+u.i+'">翻開日記</button>':'')+'</div>':'<p class="sub">還沒認識，去宮殿找它吧</p>')+'</article>';
+    }).join('')+'</div></section>';
 }
 let resetStep=0,resetTrigger;
 function resetDialog(){
