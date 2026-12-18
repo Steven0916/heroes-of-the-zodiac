@@ -79,8 +79,9 @@ details.more[open]>summary{margin-bottom:8px}
 .vn-actor .fig{position:relative;width:min(250px,100%,calc(var(--sh) - 112px));transform-style:preserve-3d;animation:vn-idle 5s ease-in-out infinite}
 .vn-actor.player .fig{transform:rotateY(calc(18deg + var(--ry)*.5)) rotateX(var(--rx))}
 .vn-actor.npc .fig{transform:rotateY(calc(-18deg + var(--ry)*.5)) rotateX(var(--rx));animation-delay:-2.5s}
-.vn-actor.player .avatar-art{display:block;width:min(190px,100%,calc((var(--sh) - 104px) / 1.95));margin-inline:auto;filter:drop-shadow(0 14px 14px #000b)}
-.vn-actor.player .avatar-art svg{width:100%;height:auto;display:block}
+.vn-actor.player .frame{aspect-ratio:1;width:100%;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;border-radius:16px;box-shadow:0 16px 28px #000b,0 0 0 2px #e2c485,0 0 30px #5f86d055;background:radial-gradient(ellipse at 50% 35%,#34548f,#142040 74%)}
+.vn-actor.player .avatar-art{display:block;flex:none;width:auto;height:100%;aspect-ratio:96/125;margin:0;scale:1.05;transform-origin:50% 100%;filter:drop-shadow(0 8px 8px #000a)}
+.vn-actor.player .avatar-art svg{width:100%;height:100%;display:block}
 .vn-actor .artbox{aspect-ratio:1;width:100%;border-radius:16px;box-shadow:0 16px 28px #000b,0 0 0 2px #e2c485,0 0 30px color-mix(in srgb,var(--palace-tone) 60%,transparent)}
 .vn-actor .artbox .portrait{animation:hero-breathe 4.4s ease-in-out infinite}
 .vn-actor .drop{position:absolute;bottom:-8px;width:70%;height:14px;border-radius:50%;background:radial-gradient(ellipse,#000b,transparent 70%)}
@@ -109,7 +110,6 @@ details.more[open]>summary{margin-bottom:8px}
 .vn .story-note{margin:0;color:#5a3a12}
 @media(max-width:760px){
   .vn-stage{--sh:clamp(220px,34vh,300px);padding:0 3% 20px}
-  .vn-actor.player .avatar-art{width:min(130px,100%,calc((var(--sh) - 104px) / 1.95))}
   .vn-box .say{font-size:1.15rem}
 }
 @media(prefers-reduced-motion:reduce){.vn-actor .fig,.spark,.vn-actor .artbox .portrait,.vn-actor.talking .artbox,.vn-actor.talking .avatar-art,.vn-box .say::after{animation:none!important}}
