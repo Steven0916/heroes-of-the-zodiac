@@ -52,3 +52,20 @@ header .brand span{font-size:0;color:transparent;border:0;background:url("data:i
 @keyframes logo-glint{0%,100%{filter:drop-shadow(0 0 5px #f2c36a66)}50%{filter:drop-shadow(0 0 11px #ffd98acc)}}
 html.calm header .brand span{animation:none}
 @media(max-width:700px){header .brand span{width:34px;height:34px}}
+
+/* ── 拖曳連星星、答案閃亮、可收合的說明 ── */
+#board{touch-action:none}
+.rubber{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.rubber line{stroke:#ffe29a;stroke-width:3;stroke-dasharray:3 6;stroke-linecap:round;filter:drop-shadow(0 0 4px #ffc766)}
+.reveal{animation:reveal-pulse 1s ease-in-out infinite}
+.btn.reveal{border-color:#ffe29a;background:var(--grain),linear-gradient(172deg,#f6e3ae,#dcb56c 48%,#a67c3c);color:#2a1a06;text-shadow:none}
+.fill-marker.reveal,.pick-tag.reveal{scale:1.35}
+.point.reveal::after{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;translate:-50% -50%;border-radius:50%;border:2px solid #ffe29a;box-shadow:0 0 14px 3px #ffc766}
+@keyframes reveal-pulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.35) drop-shadow(0 0 8px #ffd27a)}}
+html.calm .reveal{animation:none}
+details.more{margin:10px 0}
+details.more>summary{cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 16px;border:1px solid #b08d57;border-radius:8px;color:#f3dca6;background:#14213866;font-weight:700;list-style:none}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:"＋";font-weight:900}
+details.more[open]>summary::before{content:"－"}
+details.more[open]>summary{margin-bottom:8px}

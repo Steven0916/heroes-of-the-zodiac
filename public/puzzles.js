@@ -1,10 +1,10 @@
 /* Three stages per port. The last eight revisit a growing stretch of the route. */
 const puzzlePaths=[
-  ['connect','myth','observe'],['connect','fill','myth'],['connect','fill','identify'],['connect','myth','observe'],
-  ['fill','identify','bright'],['fill','observe','extra'],['fill','myth','bright'],['fill','identify','extra'],
-  ['fill','observe','bright'],['fill','identify','extra'],['fill','observe','bright'],['fill','identify','extra']
+  ['connect','myth','season'],['connect','fill','myth'],['connect','fill','identify'],['connect','myth','season'],
+  ['fill','identify','bright'],['fill','season','extra'],['fill','myth','bright'],['fill','identify','extra'],
+  ['fill','season','bright'],['fill','identify','extra'],['fill','season','bright'],['fill','identify','extra']
 ];
-const puzzleNames={connect:'連星星',fill:'補星星',identify:'辨識星座',observe:'觀測推理',order:'黃道排序',bright:'找最亮的星',extra:'找小搗蛋星',myth:'神話問答'};
+const puzzleNames={connect:'連星星',fill:'補星星',identify:'辨識星座',observe:'觀測推理',order:'黃道排序',bright:'找最亮的星',extra:'找小搗蛋星',season:'季節配對',myth:'神話問答'};
 const directions=[
   ['冬季夜晚，已找到金牛座。牡羊座在金牛座的哪一側？','西側','牡羊、金牛依序相鄰。','牡羊座在金牛座以西。'],
   ['冬季夜晚，用牡羊座當起點。往哪一側尋找金牛座？','東側','想想牡羊和金牛在同一帶天空的位置。','金牛座在牡羊座以東。'],
@@ -24,7 +24,7 @@ const skyClues=[
 ];
 const mythHints={0:'回想飛羊怎麼讓兩個孩子坐穩。',1:'想想在海邊遇見白牛、後來決定渡海的人。',3:'回想來客踏進泥地時，大螃蟹在擔心什麼。',6:'回想女神讓兩個孩子在秤果實以前先做什麼。'};
 const A='ABCD';
-const freshWork=()=>({step:0,mistakes:0,hints:0,done:false,rating:0});
+const freshWork=()=>({step:0,mistakes:0,hints:0,done:false,rating:0,reveal:false});
 const mix=(items,seed)=>{
   const order=[...items];
   for(let i=order.length-1;i>0;i--){
@@ -36,7 +36,7 @@ const mix=(items,seed)=>{
 };
 function puzzleFor(u,index){
   const type=puzzlePaths[u.i][index],seed=(u.i+5)*47+index*11;
-  if(type==='connect')return {type,u,prompt:'依數字順序點星星，連出'+u.name+'的輪廓。',explain:u.clue};
+  if(type==='connect')return {type,u,prompt:'用手指依數字順序拖過星星（一顆一顆點也可以），連出'+u.name+'的輪廓。',explain:u.clue};
   if(type==='fill'){
     const n=u.points.length;
     const targets=[u.bright,...Array.from({length:n},(_,i)=>(u.bright+2+i)%n).filter(i=>i!==u.bright)].slice(0,u.i<5?1:u.i<9?2:3);
@@ -56,6 +56,13 @@ function puzzleFor(u,index){
     const target=u.i<4?u:islands[u.i-2],pool=[target,u,...islands.slice(0,u.i+1).reverse()];
     const options=mix([...new Set(pool)].slice(0,3).map(v=>v.name),seed);
     return {type,u,target,prompt:'這一張星點圖屬於哪個星座？',options,answer:options.indexOf(target.name),hint:skyClues[target.i],explain:'這是'+target.name+'的星圖。'+target.clue+' 代表亮星是'+target.star+'。'};
+  }
+  if(type==='season'){
+    // 季節配對：連結到真實的夜空，現在是什麼季節也順便告訴學生
+    const seasons=['春','夏','秋','冬'],icons={春:'🌸',夏:'☀️',秋:'🍂',冬:'❄️'};
+    const mine=u.season[0],month=new Date().getMonth()+1;
+    const now=month>=3&&month<=5?'春':month<=8&&month>=6?'夏':month<=11&&month>=9?'秋':'冬';
+    return {type,u,options:seasons.map(s=>icons[s]+' '+s+'天'),answer:seasons.indexOf(mine),prompt:'晚上抬頭看天空，什麼季節最容易找到「'+u.name+'」？',hint:'在「認星星」那一頁有寫最佳觀測時節喔。',explain:u.name+'在'+mine+'天的晚上最容易看到（'+u.season+'）。'+(mine===now?'現在剛好是'+mine+'天，今晚就可以去找找看！':'現在是'+now+'天，要等到'+mine+'天才容易看到喔。')};
   }
   if(type==='bright'){
     // 亮星挑戰：一眼就能比大小，不用背任何東西
