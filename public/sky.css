@@ -108,3 +108,11 @@ html.calm .sky-dome .find-ring{animation:none}
 .tonight-card{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:0 0 12px}
 .tonight-card p{margin:0}
 .sky-acts{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+
+/* ── 找亮星小挑戰 ── */
+.sky-dome .quiz-tag circle{fill:#ffe29a;stroke:#fff6d0;stroke-width:1.5;filter:drop-shadow(0 0 5px #ffc766)}
+.sky-dome .quiz-tag text{fill:#2a1a06;font-size:calc(14px / var(--zk,1));font-weight:900}
+.quiz-card{margin:0 0 14px;padding:12px 14px;border:1px solid #e2c485;border-radius:12px;background:linear-gradient(160deg,#2b2a4f,#17203d)}
+.quiz-card p{margin:6px 0}
+.quiz-card .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.quiz-card.done{border-color:#7fe0ff}

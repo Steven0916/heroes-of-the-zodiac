@@ -74,7 +74,7 @@ const SEASONS={
     tip:'先找獵戶座腰帶的三顆星。它的肩膀參宿四，和全天最亮的天狼星、小犬座的南河三，連成冬季大三角。'}
 };
 
-function dome(date,time,season,focus=null){
+function dome(date,time,season,focus=null,quiz=null){
   const days=daysAt(date,time),R=186,n=v=>v.toFixed(1);
   // 天球座標換成圖上的位置；圓心是頭頂，抬頭看時東在左邊
   const place=(ra,dec)=>{
@@ -93,6 +93,7 @@ function dome(date,time,season,focus=null){
     if(d)lines+='<path class="'+(z<0?'con':'con zodiac '+(known?'known':'unknown')+(z===focus?' pick':''))+'" d="'+d+'"/>';
     const name=z<0?OTHERS[c.id]:islands[z].name;
     if(!name)continue;
+    if(quiz&&!quiz.done&&z>=0)continue; // 小挑戰時先把星座名字藏起來
     const p=place(...c.at);
     if(p.alt>(z<0?15:6))labels+='<text class="'+(z<0?'con-name':'zodiac-name '+(known?'known':'unknown'))+'" x="'+n(p.x)+'" y="'+n(p.y)+'" text-anchor="middle">'+name+'</text>';
   }
@@ -115,6 +116,10 @@ function dome(date,time,season,focus=null){
     }
   }
   let finder='',find='';
+  if(quiz&&!quiz.done){
+    finder=quiz.opts.map((i,k)=>{const f=place(CENTERS[i][0]*15,CENTERS[i][1]);return '<g class="quiz-tag"><circle cx="'+n(f.x)+'" cy="'+n(f.y)+'" r="11"/><text x="'+n(f.x)+'" y="'+n(f.y+4.5)+'" text-anchor="middle">'+'ABC'[k]+'</text></g>';}).join('');
+  }
+  if(quiz&&quiz.done)focus=quiz.target;
   if(focus!==null&&CENTERS[focus]){
     const f=place(CENTERS[focus][0]*15,CENTERS[focus][1]),u=islands[focus],where=horizon(CENTERS[focus][0]*15,CENTERS[focus][1],days);
     finder='<circle class="find-ring" cx="'+n(f.x)+'" cy="'+n(f.y)+'" r="16"/><circle class="find-ring second" cx="'+n(f.x)+'" cy="'+n(f.y)+'" r="16"/>';
@@ -135,12 +140,34 @@ function dome(date,time,season,focus=null){
     (season?'':'<p class="moon-note">'+(moonDrawn?'今晚的月亮：<b>'+moon.name+'</b>':'這個時間看不到月亮（月相：'+moon.name+'）')+'</p>');
 }
 
-let tab='tonight',season='today',angle=0,hour=20,focus=null,classCode='',timer=null,request=0;
+let tab='tonight',season='today',angle=0,hour=20,focus=null,quiz=null,classCode='',timer=null,request=0;
 const root=document.createElement('div');
 root.className='sky';
 
 function sightings(){
   try{return JSON.parse(localStorage.getItem(SEEN))||{};}catch{return {};}
+}
+
+/* ── 找亮星小挑戰：不計分，答錯就把答案亮出來 ── */
+function quizCard(list){
+  const easy=list.filter(s=>!FAINT.has(s.i));
+  if(!quiz){
+    return easy.length<3?'':'<div class="quiz-card"><b>✦ 找亮星小挑戰</b><p>天上有三個星座把名字藏起來了，你認得出是哪一個嗎？</p><button type="button" class="btn gold" data-quiz="start">來玩</button></div>';
+  }
+  const name=islands[quiz.target].name;
+  if(!quiz.done){
+    return '<div class="quiz-card"><b>✦ 找亮星小挑戰</b><p>圖上的 A、B、C 三個星座，哪一個是「<b>'+name+'</b>」？</p><p class="sub">小提示：看下面清單，它在哪個方向、亮星叫什麼名字。</p><div class="actions">'+quiz.opts.map((_,k)=>'<button type="button" class="btn" data-qpick="'+k+'">'+'ABC'[k]+'</button>').join('')+'<button type="button" class="btn quiet" data-quiz="stop">不玩了</button></div></div>';
+  }
+  return '<div class="quiz-card done"><b>'+(quiz.pick===quiz.opts.indexOf(quiz.target)?'✦ 答對了，好眼力！':'✦ 沒關係，這題有點難！')+'</b><p>閃閃發光的圓圈就是「<b>'+name+'</b>」，名字都顯示出來囉。</p><div class="actions"><button type="button" class="btn gold" data-quiz="start">再玩一題</button><button type="button" class="btn quiet" data-quiz="stop">結束</button></div></div>';
+}
+function startQuiz(){
+  const info=SEASONS[season],time=hour==='now'?nowHour():hour;
+  const date=info?today().slice(0,4)+'-'+info.day:today();
+  const easy=islands.map((u,i)=>locate(i,date,time)).filter(s=>s.alt>15&&!FAINT.has(s.i)).map(s=>s.i);
+  if(easy.length<3){quiz=null;return;}
+  const opts=easy.sort(()=>Math.random()-.5).slice(0,3);
+  quiz={opts,target:opts[Math.floor(Math.random()*3)],done:false,pick:null};
+  focus=null;
 }
 
 /* ── 今晚抬頭看 ── */
@@ -159,9 +186,9 @@ function tonightView(){
     '<div class="sky-hours" role="group" aria-label="選擇觀星時間"><b>'+month+' 月 '+day+' 日</b>'+
     hours.map(([h,t])=>'<button type="button" class="btn" data-hour="'+h+'" aria-pressed="'+(h===hour)+'">'+t+'</button>').join('')+'</div>'+
     (daytime?'<p class="sky-day">現在是白天，太陽太亮看不到星星。這是此刻藏在藍天後面的星空。</p>':'')+
-    '<div class="sky-grid"><div class="panel">'+dome(date,time,info,focus)+'<p class="sub">拖曳可以轉動星盤：把你面向的方向轉到下面，再舉到頭上對照。雙指開合或滾輪可以放大，放大後拖曳是移動畫面。金色是黃道星座。</p></div>'+
+    '<div class="sky-grid"><div class="panel">'+dome(date,time,info,focus,quiz)+'<p class="sub">拖曳可以轉動星盤：把你面向的方向轉到下面，再舉到頭上對照。雙指開合或滾輪可以放大，放大後拖曳是移動畫面。金色是黃道星座。</p></div>'+
     '<div class="panel">'+(info?'<div class="season-card"><h2>'+info.name+'季星空 · '+info.title+'</h2><p>'+info.tip+'</p></div><h3>這時看得到的黃道星座</h3>':
-      '<h2>今晚找找看</h2><p class="sub">我的觀星紀錄：看過 <b>'+Object.keys(seen).length+'</b> / 12 個星座</p>')+'<ul class="sky-list">'+
+      quizCard(list)+'<h2>今晚找找看</h2><p class="sub">我的觀星紀錄：看過 <b>'+Object.keys(seen).length+'</b> / 12 個星座</p>')+'<ul class="sky-list">'+
     list.map(s=>{
       const u=islands[s.i];
       return '<li><div><h3>'+u.symbol+'︎ '+u.name+(s.i===list[0].i?'<span class="sky-tag">先找這個</span>':'')+'</h3>'+
@@ -333,17 +360,20 @@ root.addEventListener('click',e=>{
   const b=e.target.closest('button');
   if(!b)return;
   if(b.dataset.tab){tab=b.dataset.tab;draw();}
-  else if(b.dataset.find!==undefined)findIt(Number(b.dataset.find));
+  else if(b.dataset.quiz==='start'){startQuiz();const y=scrollY;draw();scrollTo(0,y);}
+  else if(b.dataset.quiz==='stop'){quiz=null;const y=scrollY;draw();scrollTo(0,y);}
+  else if(b.dataset.qpick!==undefined&&quiz){quiz.pick=Number(b.dataset.qpick);quiz.done=true;const y=scrollY;draw();scrollTo(0,y);}
+  else if(b.dataset.find!==undefined){quiz=null;findIt(Number(b.dataset.find));}
   else if(b.dataset.tonight){
-    season='today';focus=null;
+    season='today';focus=null;quiz=null;
     const t=nowHour();hour=t>6&&t<17.5?20:'now';
     const time=hour==='now'?nowHour():hour;
     const best=islands.map((u,i)=>locate(i,today(),time)).filter(s=>s.alt>15).sort((a,b)=>(FAINT.has(a.i)-FAINT.has(b.i))||b.alt-a.alt)[0];
     if(best)findIt(best.i);else draw();
   }
-  else if(b.dataset.hour){focus=null;hour=b.dataset.hour==='now'?'now':Number(b.dataset.hour);const y=scrollY;draw();scrollTo(0,y);}
+  else if(b.dataset.hour){focus=null;quiz=null;hour=b.dataset.hour==='now'?'now':Number(b.dataset.hour);const y=scrollY;draw();scrollTo(0,y);}
   else if(b.dataset.season){
-    season=b.dataset.season;focus=null;
+    season=b.dataset.season;focus=null;quiz=null;
     if(season!=='today'&&hour==='now')hour=20;
     const y=scrollY;draw();scrollTo(0,y);
   }
