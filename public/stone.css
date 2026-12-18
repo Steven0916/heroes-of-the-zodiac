@@ -81,7 +81,7 @@ details.more[open]>summary{margin-bottom:8px}
 .vn-actor.npc .fig{transform:rotateY(calc(-18deg + var(--ry)*.5)) rotateX(var(--rx));animation-delay:-2.5s}
 .vn-actor.player .frame{aspect-ratio:1;width:100%;overflow:hidden;border-radius:16px;background:#0e0704;box-shadow:0 16px 28px #000b,0 0 0 2px #e2c485,0 0 30px #5f86d055}
 .vn-actor.player .frame svg{display:block;width:100%;height:100%;scale:1.1;transform-origin:50% 80%}
-.vn-actor .artbox{aspect-ratio:1;width:100%;border-radius:16px;box-shadow:0 16px 28px #000b,0 0 0 2px #e2c485,0 0 30px color-mix(in srgb,var(--palace-tone) 60%,transparent)}
+.vn-actor .artbox{aspect-ratio:1;width:100%;height:auto;max-width:none;margin:0;border-radius:16px;box-shadow:0 16px 28px #000b,0 0 0 2px #e2c485,0 0 30px color-mix(in srgb,var(--palace-tone) 60%,transparent)}
 .vn-actor .artbox .portrait{animation:hero-breathe 4.4s ease-in-out infinite}
 .vn-actor .drop{position:absolute;bottom:-8px;width:70%;height:14px;border-radius:50%;background:radial-gradient(ellipse,#000b,transparent 70%)}
 .vn-actor .nametag{margin:0;padding:2px 12px;border-radius:99px;background:#0b1126cc;border:1px solid #b08d57;color:#f3dca6;font-weight:700;font-size:.9rem}
@@ -113,3 +113,5 @@ details.more[open]>summary{margin-bottom:8px}
 }
 @media(prefers-reduced-motion:reduce){.vn-actor .fig,.spark,.vn-actor .artbox .portrait,.vn-actor.talking .artbox,.vn-actor.talking .frame,.vn-box .say::after{animation:none!important}}
 html.calm .vn-actor .fig,html.calm .spark,html.calm .vn-actor.talking .artbox,html.calm .vn-actor.talking .frame,html.calm .vn-box .say::after{animation:none!important}
+.vn-actor .nametag{max-width:100%;text-align:center;line-height:1.3}
+@media(max-width:760px){.vn-actor .nametag{font-size:.78rem;padding:2px 8px}}
