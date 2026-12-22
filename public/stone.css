@@ -79,7 +79,7 @@ details.more[open]>summary{margin-bottom:8px}
 .vn-actor .fig{position:relative;width:min(250px,100%,calc(var(--sh) - 112px));transform-style:preserve-3d;animation:vn-idle 5s ease-in-out infinite}
 .vn-actor.player .fig{transform:rotateY(calc(18deg + var(--ry)*.5)) rotateX(var(--rx))}
 .vn-actor.npc .fig{transform:rotateY(calc(-18deg + var(--ry)*.5)) rotateX(var(--rx));animation-delay:-2.5s}
-.vn-actor.player .frame{aspect-ratio:1;width:100%;overflow:hidden;border-radius:16px;background:#0e0704;box-shadow:0 16px 28px #000b,0 0 0 2px #e2c485,0 0 30px #5f86d055}
+.vn-actor.player .frame{aspect-ratio:1;width:100%;overflow:hidden;border-radius:16px;background:#e3d2ac;box-shadow:0 16px 28px #000b,0 0 0 2px #e2c485,0 0 30px #5f86d055,inset 0 0 40px #8a6a3a55}
 .vn-actor.player .frame svg{display:block;width:100%;height:100%;scale:1.1;transform-origin:50% 80%}
 .vn-actor .artbox{aspect-ratio:1;width:100%;height:auto;max-width:none;margin:0;border-radius:16px;box-shadow:0 16px 28px #000b,0 0 0 2px #e2c485,0 0 30px color-mix(in srgb,var(--palace-tone) 60%,transparent)}
 .vn-actor .artbox .portrait{animation:hero-breathe 4.4s ease-in-out infinite}
@@ -122,7 +122,7 @@ html.calm .vn-actor .fig,html.calm .spark,html.calm .vn-actor.talking .artbox,ht
 .artbox{--sprites:url("sprites-engraving.webp");background:#e3d2ac;box-shadow:inset 0 0 0 3px #e3d2ac,inset 0 0 0 4px #7a5a2a88}
 .vn-actor .artbox{background:#e3d2ac;box-shadow:0 16px 28px #000b,0 0 0 2px #e2c485,0 0 30px color-mix(in srgb,var(--palace-tone) 60%,transparent),inset 0 0 40px #8a6a3a55}
 /* 玩家角色：全站統一用陶器風（黑底橘身金邊） */
-.avatar-art.figure-art.pottery-avatar{width:96px;height:96px;border-radius:14px;background:#0e0704;border:2px solid #e2c485;box-shadow:inset 0 0 0 3px #0e0704,0 4px 10px #0008;overflow:hidden;filter:none}
+.avatar-art.figure-art.pottery-avatar{width:96px;height:96px;border-radius:14px;background:#e3d2ac;border:2px solid #e2c485;box-shadow:inset 0 0 0 3px #e3d2ac,0 4px 10px #0008;overflow:hidden;filter:none}
 .avatar-art.figure-art.pottery-avatar svg{overflow:hidden}
 .traveler-profile .avatar-art.figure-art.pottery-avatar{width:78px;height:78px}
 .climb-marker .avatar-art.figure-art.pottery-avatar,.compact-walk .avatar-art.figure-art.pottery-avatar{width:62px;height:62px;border-radius:12px}
