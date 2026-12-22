@@ -116,3 +116,6 @@ html.calm .sky-dome .find-ring{animation:none}
 .quiz-card p{margin:6px 0}
 .quiz-card .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .quiz-card.done{border-color:#7fe0ff}
+.sky-dome .star-name .mag{fill:#b9c8e8;font-size:.82em;font-weight:400}
+.dome-legend.real{max-width:46em;margin:4px auto;line-height:1.6}
+.dome-legend.real b{color:#ffe29a}

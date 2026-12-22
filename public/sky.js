@@ -74,6 +74,19 @@ const SEASONS={
     tip:'先找獵戶座腰帶的三顆星。它的肩膀參宿四，和全天最亮的天狼星、小犬座的南河三，連成冬季大三角。'}
 };
 
+// 銀河：銀河盤面（銀緯 0°）換算成赤經赤緯，每 3 度一小段；越靠近銀河中心（人馬座方向）越亮
+const GAL=(()=>{
+  const ag=rad(192.85948),dg=rad(27.12825),ln=rad(122.93192),out=[];
+  for(let l=0;l<=360;l+=3){
+    const L=rad(l),ra=ag+Math.atan2(Math.sin(ln-L),-Math.sin(dg)*Math.cos(ln-L)),dec=Math.asin(Math.cos(dg)*Math.cos(ln-L));
+    out.push({ra:(deg(ra)+360)%360,dec:deg(dec),glow:.5+.5*Math.cos(L)});
+  }
+  return out;
+})();
+// 亮星的星等：從真實星表找最靠近的那顆
+const magOf=(a,d)=>{let best=9,gap=1e9;for(const [sa,sd,m] of skyData.stars){const g=Math.hypot((sa-a)*Math.cos(rad(d)),sd-d);if(g<gap){gap=g;best=m;}}return gap<1?best:null;};
+const fmtMag=m=>(m<0?'−':'')+Math.abs(m).toFixed(1);
+
 function dome(date,time,season,focus=null,quiz=null){
   const days=daysAt(date,time),R=186,n=v=>v.toFixed(1);
   // 天球座標換成圖上的位置；圓心是頭頂，抬頭看時東在左邊
@@ -97,15 +110,25 @@ function dome(date,time,season,focus=null,quiz=null){
     const p=place(...c.at);
     if(p.alt>(z<0?15:6))labels+='<text class="'+(z<0?'con-name':'zodiac-name '+(known?'known':'unknown'))+'" x="'+n(p.x)+'" y="'+n(p.y)+'" text-anchor="middle">'+name+'</text>';
   }
+  let milky='';
+  for(let i=1;i<GAL.length;i++){
+    const A=GAL[i-1],B=GAL[i],p=place(A.ra,A.dec),q=place(B.ra,B.dec);
+    if(p.alt<=-3||q.alt<=-3)continue;
+    const g=(A.glow+B.glow)/2,seg='M'+n(p.x)+' '+n(p.y)+'L'+n(q.x)+' '+n(q.y);
+    milky+='<path d="'+seg+'" stroke-width="38" opacity="'+(.05+.1*g*g).toFixed(3)+'"/><path d="'+seg+'" stroke-width="15" opacity="'+(.05+.12*g*g).toFixed(3)+'"/>';
+  }
+  milky='<g class="milky" fill="none" stroke="#cfdcff" stroke-linecap="round" filter="url(#milkyBlur)" aria-hidden="true">'+milky+'</g>';
   const stars=skyData.stars.map(([a,d,mag,bv])=>{
     const p=place(a,d);
     if(p.alt<=0)return '';
     const color=bv<0?'#cfe0ff':bv>1.2?'#ffc9a0':bv>.7?'#ffedc4':'#ffffff';
-    return '<circle cx="'+n(p.x)+'" cy="'+n(p.y)+'" r="'+n(Math.max(.55,(5-mag)*.62))+'" fill="'+color+'" opacity="'+(mag<3?1:.72)+'"/>';
+    const rr=Math.max(.55,(5-mag)*.62),halo=mag<2?'<circle cx="'+n(p.x)+'" cy="'+n(p.y)+'" r="'+n(rr*2.6)+'" fill="'+color+'" opacity=".14"/>':'';
+    return halo+'<circle cx="'+n(p.x)+'" cy="'+n(p.y)+'" r="'+n(rr)+'" fill="'+color+'" opacity="'+(mag<3?1:.72)+'"/>';
   }).join('');
   const names=NAMED.map(([a,d,name])=>{
     const p=place(a,d);
-    return p.alt>5?'<text class="star-name" x="'+n(p.x+5)+'" y="'+n(p.y-4)+'">'+name+'</text>':'';
+    const m=magOf(a,d);
+    return p.alt>5?'<text class="star-name" x="'+n(p.x+5)+'" y="'+n(p.y-4)+'">'+name+(m===null?'':'<tspan class="mag"> '+fmtMag(m)+' 等</tspan>')+'</text>':'';
   }).join('');
   let guide='';
   if(season){
@@ -130,13 +153,14 @@ function dome(date,time,season,focus=null,quiz=null){
   const moonDrawn=!season&&m.alt>0&&Math.abs(moon.phase-180)<165?moonShape(+n(m.x),+n(m.y),9,moon.phase)+'<text class="star-name" x="'+n(m.x)+'" y="'+n(m.y+21)+'" text-anchor="middle">月亮</text>':'';
   const compass=[['北',200,11],['南',200,399],['東',7,205],['西',393,205]];
   return '<svg class="sky-dome" viewBox="-4 -4 408 412" role="img" aria-label="依真實星表繪製的星盤，圓心是頭頂，圓周是地平線。可以拖曳轉動">'+
-    '<defs><radialGradient id="domeSky"><stop offset="0" stop-color="#07102a"/><stop offset=".75" stop-color="#0c1a3c"/><stop offset="1" stop-color="#1f3560"/></radialGradient></defs>'+
+    '<defs><radialGradient id="domeSky"><stop offset="0" stop-color="#07102a"/><stop offset=".75" stop-color="#0c1a3c"/><stop offset="1" stop-color="#1f3560"/></radialGradient><filter id="milkyBlur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9"/></filter><clipPath id="domeClip"><circle cx="200" cy="200" r="'+R+'"/></clipPath></defs>'+
     '<g class="dome-turn"><circle class="dome-bg" cx="200" cy="200" r="'+R+'"/><circle class="dome-ring" cx="200" cy="200" r="'+R*2/3+'"/><circle class="dome-ring" cx="200" cy="200" r="'+R/3+'"/>'+
-    '<path class="dome-zenith" d="M195 200H205M200 195V205"/>'+lines+guide+stars+labels+names+finder+moonDrawn+
+    '<path class="dome-zenith" d="M195 200H205M200 195V205"/><g clip-path="url(#domeClip)">'+milky+'</g>'+lines+guide+stars+labels+names+finder+moonDrawn+
     compass.map(([t,x,y])=>'<text class="dome-dir" x="'+x+'" y="'+y+'" text-anchor="middle">'+t+'</text>').join('')+'</g></svg>'+
     '<div class="dome-tools"><button type="button" class="btn" data-zoom="out" aria-label="縮小星盤">－ 縮小</button><span class="dome-level" aria-live="polite">100%</span><button type="button" class="btn" data-zoom="in" aria-label="放大星盤">＋ 放大</button></div>'+
     '<div class="dome-tools"><button type="button" class="btn" data-turn="-45" aria-label="星盤向左轉">↺ 左轉</button><button type="button" class="btn" data-turn="45" aria-label="星盤向右轉">右轉 ↻</button><button type="button" class="btn quiet" data-turn="reset">重置視角</button></div>'+
     '<p class="dome-facing" aria-live="polite"></p>'+find+'<p class="dome-legend">金色亮線是你已經認識的星座（'+state.completed+' / 12），淡淡的是還沒認識的。</p>'+
+    '<p class="dome-legend real">真實星表：星點越大越亮，數字是星等，<b>數字越小越亮</b>（天狼星 −1.5 等，肉眼勉強看得到約 6 等）。星點的顏色代表溫度，藍白色較熱，橘紅色較冷。中間一條淡淡的光帶是<b>銀河</b>，也就是我們所在銀河系的盤面。</p>'+
     (season?'':'<p class="moon-note">'+(moonDrawn?'今晚的月亮：<b>'+moon.name+'</b>':'這個時間看不到月亮（月相：'+moon.name+'）')+'</p>');
 }
 
