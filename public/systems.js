@@ -153,6 +153,15 @@ const voyageAudio=(()=>{
     reward:playReward,
     changeMusic(){score?.stop();score=null;beat=0;nextTime=0;wake();},
     answer:playAnswer,
+    // 石門開啟：低沉的石頭摩擦聲加一聲悶響（程式合成）
+    gate(){
+      if(!enabled||!context||context.state!=='running'||!gusts?.buffer)return;
+      const at=context.currentTime+.02,noise=context.createBufferSource(),low=context.createBiquadFilter(),gain=context.createGain();
+      noise.buffer=gusts.buffer;low.type='lowpass';low.frequency.setValueAtTime(220,at);low.frequency.linearRampToValueAtTime(420,at+.6);
+      gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(.16,at+.12);gain.gain.exponentialRampToValueAtTime(.0001,at+.75);
+      noise.connect(low).connect(gain).connect(bus);noise.start(at,.2);noise.stop(at+.8);
+      soundAt(46,at,.5,.05,bus,'sine',.02);
+    },
     duck(value){ducked=value;levels();},
     ascend(reduced){
       cancelCues();

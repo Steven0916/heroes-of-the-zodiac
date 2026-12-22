@@ -52,7 +52,13 @@
     document.body.append(el);
     setTimeout(()=>el.remove(),time);
   }
-  const stoneGate=()=>veil('stone-gate','<div class="door left"><b></b></div><div class="door right"><b></b></div>',750);
+  const stoneGate=()=>{
+    const tone=(typeof islands!=='undefined'&&islands[current]?.color)||'#e2c485';
+    const dust=Array.from({length:matchMedia('(max-width:700px)').matches?6:12},(_,i)=>'<i class="dust" style="--x:'+(46+(i*13)%9)+'%;--dx:'+((i%2?1:-1)*(8+(i*7)%30))+'px;--d:'+((i*.045)%.3).toFixed(2)+'s;--s:'+(2+(i*3)%4)+'px"></i>').join('');
+    veil('stone-gate','<span class="glow"></span><div class="door left"><b></b></div><div class="door right"><b></b></div>'+dust,900);
+    const el=document.querySelector('.veil.stone-gate');if(el)el.style.setProperty('--tone',tone);
+    try{voyageAudio.gate();}catch{}
+  };
   const clouds=()=>veil('cloud-veil',Array.from({length:16},(_,i)=>'<i class="'+(i%2?'right':'left')+'" style="--y:'+((i*37)%104-18)+'%;--w:'+(55+(i*29)%50)+'vw;--h:'+(30+(i*17)%28)+'vh;--late:'+((i*.035)%.14).toFixed(2)+'s"></i>').join(''),850);
 
   // ── 取得星光：光點飛向星象羅盤 ──
