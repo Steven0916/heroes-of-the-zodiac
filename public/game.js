@@ -87,7 +87,7 @@ function homeView(){
     '<div class="wrap home-strip"><article><em aria-hidden="true">⌖</em><div><b>登上十二座宮殿</b><span>一座一座宮殿，認識十二個星座。</span></div></article><article><em aria-hidden="true">✧</em><div><b>讀懂星圖</b><span>聽神話、連星星、辨認亮星。</span></div></article><article><em aria-hidden="true">❖</em><div><b>重建整片夜空</b><span>將星光送回奧林帕斯山。</span></div></article></div>';
 }
 function avatar(n){
-  return '<span class="avatar-art figure-art" aria-hidden="true">'+heroSvg(n)+'</span>';
+  return '<span class="avatar-art figure-art pottery-avatar" aria-hidden="true">'+potteryHero(n)+'</span>';
 }
 function introView(){
   const [title,copy]=voyage.intro[introStep];
@@ -240,7 +240,7 @@ function journal(){
 }
 // 雅典娜的貓頭鷹（縱紋腹小鴞）：底圖加上一層眼瞼圖，用 CSS 做眨眼
 function owl(){
-  return '<span class="owl" role="img" aria-label="雅典娜的貓頭鷹，停在橄欖枝上"><img src="owl.webp" alt=""><img class="owl-lids" src="owl-blink.webp" alt=""></span>';
+  return '<span class="owl" role="img" aria-label="雅典娜的貓頭鷹金幣"><img src="owl-coin.svg" alt=""><img class="owl-lids" src="owl-coin-blink.svg" alt=""></span>';
 }
 function eclipticSwatch(second){
   const earth=second?176:44, far=second?16:204;
