@@ -151,7 +151,7 @@ function portrait(u){
   return '<div class="portrait" style="--ax:'+((u.i%4)*100/3)+'%;--ay:'+(Math.floor(u.i/4)*50)+'%"></div>';
 }
 function art(u){
-  return '<div class="artbox" role="img" aria-label="'+escapeHtml(u.figure)+'的陶器彩繪">'+portrait(u)+'</div>';
+  return '<div class="artbox" role="img" aria-label="'+escapeHtml(u.figure)+'的古典版畫">'+portrait(u)+'</div>';
 }
 function palaceRelief(u){
   return '<figure class="palace-relief" role="img" aria-label="'+u.palace+'的'+u.relief+'" style="--palace-tone:'+u.color+'">'+
