@@ -63,7 +63,7 @@ const zodiacPaths=[
 ];
 const symbol=u=>'<svg class="zglyph" aria-hidden="true" viewBox="0 0 24 24"><path d="'+zodiacPaths[u.i]+'" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const templeIcon='<svg class="temple-icon" viewBox="0 0 48 36" aria-hidden="true"><path class="temple-roof" d="M1 13 24 2l23 11-3 4H4Z"/><path class="temple-columns" d="M8 17h5v12H8zm9 0h5v12h-5zm9 0h5v12h-5zm9 0h5v12h-5z"/><path class="temple-steps" d="M5 29h38v3H5zm-3 3h44v2H2z"/><path class="temple-inlay" d="m24 6 14 7H10z"/></svg>';
-const labels=['抵達','聽故事','認星星','玩小遊戲','拿星光'];
+const labels=['抵達','聽故事','認星星','星圖挑戰','拿星光'];
 let igniting=false,page='home',introStep=0,current=0,chapter=null,replay=false,transit=null,climbTimer=null,suspendedPage=null,notedIsland=0;
 let islandHint='',summitHint='';
 // 朗讀的實作在 voice.js
@@ -216,9 +216,9 @@ function steps(){
 function islandBody(u){
   if(chapter.stage===0)return '<div class="island-grid moon-chamber" style="--palace-tone:'+u.color+'"><section class="panel gate-welcome">'+palaceRelief(u)+'<p class="eyebrow">'+u.stone+'</p><h2 class="arrival-note">抵達'+u.palace+'</h2><p class="sub">'+u.speaker+'在宮門等候。</p><div class="actions">'+button('meet','聽守宮使者說故事','gold')+'</div></section><aside class="panel"><div class="guide-owl">'+owl()+'<div><h3>偷偷告訴你</h3><p>'+u.watch+'</p></div></div><p class="sub">神話場景 · '+u.port+'</p><div class="actions">'+read('偷偷告訴你。'+u.watch)+'</div></aside></div>';
   if(chapter.stage===1)return storyView(u);
-  if(chapter.stage===2)return '<div class="island-grid"><section class="panel"><p class="eyebrow">星空小秘密</p><h2 tabindex="-1">'+u.name+'的夜空</h2>'+starBoard(u)+'<p class="sub">'+u.watch+'</p><details class="more"><summary>更多小知識</summary><p class="sub">星圖依實際星星方向繪製，星點距離未按比例。</p>'+starFacts(u)+'</details><div class="actions">'+button('puzzles','去玩小遊戲','gold')+read(u.clue+'。'+u.position+'。代表亮星是'+u.star+'。最佳觀測時節是'+u.season+'。')+'</div></section><aside class="panel"><h2>'+u.speaker+'</h2>'+art(u)+'<details class="more"><summary>再看一次故事</summary><p class="sub">'+u.dialogue[0]+'</p><p class="sub">'+u.takeaway+'</p></details><div class="actions">'+readAll(u)+'</div></aside></div>';
-  if(chapter.stage===3)return '<div class="island-grid">'+puzzlePanel(u,chapter,islandHint)+'<aside class="panel"><div class="guide-owl">'+owl()+'<div><h3>雅典娜的貓頭鷹</h3><p class="sub">猜錯沒關係！再試一次，我會幫你。</p></div></div><p class="guard-note">'+u.watch+'</p>'+islandRatings(u)+'</aside></div>';
-  return '<section class="panel reward moon-reward"><p class="eyebrow" style="justify-content:center">過關啦！</p><h2 tabindex="-1">'+u.palace+'的星圖揭曉</h2>'+reliefReveal(u)+
+  if(chapter.stage===2)return '<div class="island-grid"><section class="panel"><p class="eyebrow">星空筆記</p><h2 tabindex="-1">'+u.name+'的夜空</h2>'+starBoard(u)+'<p class="sub">'+u.watch+'</p><details class="more"><summary>更多小知識</summary><p class="sub">星圖依實際星星方向繪製，星點距離未按比例。</p>'+starFacts(u)+'</details><div class="actions">'+button('puzzles','去做星圖遊戲','gold')+read(u.clue+'。'+u.position+'。代表亮星是'+u.star+'。最佳觀測時節是'+u.season+'。')+'</div></section><aside class="panel"><h2>'+u.speaker+'</h2>'+art(u)+'<details class="more"><summary>再看一次故事</summary><p class="sub">'+u.dialogue[0]+'</p><p class="sub">'+u.takeaway+'</p></details><div class="actions">'+readAll(u)+'</div></aside></div>';
+  if(chapter.stage===3)return '<div class="island-grid">'+puzzlePanel(u,chapter,islandHint)+'<aside class="panel"><div class="guide-owl">'+owl()+'<div><h3>雅典娜的貓頭鷹</h3><p class="sub">答錯可以再試一次，我會給你提示。</p></div></div><p class="guard-note">'+u.watch+'</p>'+islandRatings(u)+'</aside></div>';
+  return '<section class="panel reward moon-reward"><p class="eyebrow" style="justify-content:center">這一宮完成</p><h2 tabindex="-1">'+u.palace+'的星圖揭曉</h2>'+reliefReveal(u)+
     '<p class="sub">獲得 '+u.name+'徽章 · 神話信物 <span class="token">'+u.token+'</span></p>'+islandRatings(u)+
     '<div class="actions">'+button('claim',replay?'返回十二宮':current===11?'點亮最後星火，前往山頂':'點亮星火，前往下一宮','gold')+read(u.watch+' '+u.takeaway)+'</div></section>';
 }
@@ -234,7 +234,7 @@ function journal(){
       const done=u.i<state.completed;
       const visited=canReadIsland(u.i);
       return '<article class="panel '+(visited?'':'locked')+'">'+(visited?'<span class="seal" aria-hidden="true">'+symbol(u)+'</span>':sealed(u.i))+'<h3>'+u.palace+'</h3><p class="sub">'+u.name+'</p>'+
-        (visited?'<div class="journal-actions"><button class="btn" type="button" data-review="'+u.i+'">翻開日記</button>'+(done?'<button class="btn gold" type="button" data-practice="'+u.i+'">再玩小遊戲</button>':'')+'</div>':'<p class="sub">去過才會解鎖喔</p>')+
+        (visited?'<div class="journal-actions"><button class="btn" type="button" data-review="'+u.i+'">翻開日記</button>'+(done?'<button class="btn gold" type="button" data-practice="'+u.i+'">再做星圖挑戰</button>':'')+'</div>':'<p class="sub">去過才會解鎖喔</p>')+
         (visited?islandRatings(u):'')+'</article>';
     }).join('')+'</div><p class="sub">'+(storage?'你的冒險進度保存在目前使用的瀏覽器。':'目前無法在這個瀏覽器儲存進度。')+'</p></section>';
 }
@@ -336,7 +336,7 @@ function pickPuzzle(i){
     voyageAudio.answer('wrong');
     work.reveal=true;
     work.hints=Math.min(2,Math.max(work.hints,work.mistakes));
-    islandHint='沒關係，這題有點難！閃閃發光的就是答案，點它就對了。';
+    islandHint='這題比較難。發亮的標記就是答案，請點選它。';
     updateChapter();
     updateIsland('[data-pick="'+correctChoice(q,work.step)+'"]');
     announce(islandHint);
@@ -371,7 +371,7 @@ function giveHint(){
 function nextPuzzle(){
   if(!chapter.work.done)return;
   if(chapter.puzzle===2){
-    stage(4,'.reward h2');announce('三個小遊戲都玩完了，可以領取星光。');
+    stage(4,'.reward h2');announce('三個星圖挑戰都完成了，可以領取星光。');
     playStarSound(true);
     if(!state.audio)notice('想聽過關音效，請點右上角的「⚙ 設定」開啟聲音。');
     return;
@@ -398,7 +398,7 @@ function placeStar(i){
   if(i!==state.restored){
     voyageAudio.answer('wrong');
     const prev=state.restored?islands[state.restored-1].name:null;
-    summitHint='找找看，一閃一閃發光的那一個！';
+    summitHint='請找出正在閃爍的那一顆。';
     document.querySelector('#summitFeedback').textContent=summitHint;return;
   }
   state.restored++;

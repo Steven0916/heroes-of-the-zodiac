@@ -1,8 +1,8 @@
 /* 讓遊戲更好玩：答對時貓頭鷹歡呼加彩帶，答錯時溫柔打氣，過關時大慶祝。只加畫面，不改計分。 */
 (()=>{
-  const CHEERS=['太厲害了！','答對啦！','好眼力！','就是這顆！','讚啦！','你是找星高手！'];
-  const COMBO=['連續答對！','手感正好！','停不下來啦！'];
-  const OOPS=['差一點點！','沒關係，再猜一次！','這顆在跟你玩捉迷藏～','快找到了！'];
+  const CHEERS=['答對了。','觀察得很仔細。','就是這顆。','很準確。','判斷正確。','星圖記得很清楚。'];
+  const COMBO=['連續答對。','節奏很穩。','越來越熟悉星座了。'];
+  const OOPS=['再觀察一次。','還差一點，再試試看。','換個角度再看看。','接近了。'];
   const pick=list=>list[Math.floor(Math.random()*list.length)];
   let streak=0,bubbleTimer;
 
@@ -17,8 +17,8 @@
     bubbleTimer=setTimeout(()=>el.remove(),1500);
   }
 
-  const COLORS=['#ffd466','#ff8a5c','#7fd8ff','#b69cff','#8ee6a0','#ff9ccf'];
-  const SHAPES=['★','●','✦','■'];
+  const COLORS=['#ffd466','#e2c485','#f0dca8','#d9a64a'];
+  const SHAPES=['✦','·','✧'];
   function confetti(count,fromY,reach){
     if(calmMotion())return;
     for(let i=0;i<count;i++){
@@ -44,8 +44,8 @@
     sound.call(voyageAudio,kind,...rest);
     if(kind==='wrong'){streak=0;cheer(pick(OOPS),'oops');return;}
     streak++;
-    if(kind==='solved'){cheer('整題解開！🎉','win');confetti(34,.55,260);}
-    else{cheer(streak>=3?pick(COMBO):pick(CHEERS),'yay');confetti(10,.5,150);}
+    if(kind==='solved'){cheer('這題完成了。','win');confetti(14,.55,190);}
+    else{cheer(streak>=3?pick(COMBO):pick(CHEERS),'yay');confetti(4,.5,110);}
   };
 
   // 走到過關畫面時放一次大彩帶
@@ -53,8 +53,8 @@
   document.addEventListener('zodiac:rendered',()=>{
     const reward=page==='island'&&chapter?.stage===4;
     if(reward&&!celebrated){
-      cheer('過關啦！你太棒了！','win');
-      confetti(60,.6,420);
+      cheer('這一宮完成了。','win');
+      confetti(24,.6,300);
     }
     celebrated=reward;
   });

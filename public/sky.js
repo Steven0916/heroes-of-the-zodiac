@@ -158,7 +158,7 @@ function quizCard(list){
   if(!quiz.done){
     return '<div class="quiz-card"><b>✦ 找亮星小挑戰</b><p>圖上的 A、B、C 三個星座，哪一個是「<b>'+name+'</b>」？</p><p class="sub">小提示：看下面清單，它在哪個方向、亮星叫什麼名字。</p><div class="actions">'+quiz.opts.map((_,k)=>'<button type="button" class="btn" data-qpick="'+k+'">'+'ABC'[k]+'</button>').join('')+'<button type="button" class="btn quiet" data-quiz="stop">不玩了</button></div></div>';
   }
-  return '<div class="quiz-card done"><b>'+(quiz.pick===quiz.opts.indexOf(quiz.target)?'✦ 答對了，好眼力！':'✦ 沒關係，這題有點難！')+'</b><p>閃閃發光的圓圈就是「<b>'+name+'</b>」，名字都顯示出來囉。</p><div class="actions"><button type="button" class="btn gold" data-quiz="start">再玩一題</button><button type="button" class="btn quiet" data-quiz="stop">結束</button></div></div>';
+  return '<div class="quiz-card done"><b>'+(quiz.pick===quiz.opts.indexOf(quiz.target)?'✦ 答對了。':'✦ 這題比較難。')+'</b><p>閃閃發光的圓圈就是「<b>'+name+'</b>」，名字都顯示出來囉。</p><div class="actions"><button type="button" class="btn gold" data-quiz="start">再玩一題</button><button type="button" class="btn quiet" data-quiz="stop">結束</button></div></div>';
 }
 function startQuiz(){
   const info=SEASONS[season],time=hour==='now'?nowHour():hour;

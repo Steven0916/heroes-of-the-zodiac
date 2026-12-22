@@ -4,7 +4,7 @@ const puzzlePaths=[
   ['fill','identify','bright'],['fill','season','extra'],['fill','myth','bright'],['fill','identify','extra'],
   ['fill','season','bright'],['fill','identify','extra'],['fill','season','bright'],['fill','identify','extra']
 ];
-const puzzleNames={connect:'連星星',fill:'補星星',identify:'辨識星座',observe:'觀測推理',order:'黃道排序',bright:'找最亮的星',extra:'找小搗蛋星',season:'季節配對',myth:'神話問答'};
+const puzzleNames={connect:'連星星',fill:'補星星',identify:'辨識星座',observe:'觀測推理',order:'黃道排序',bright:'找最亮的星',extra:'找多出的星',season:'季節配對',myth:'神話問答'};
 const directions=[
   ['冬季夜晚，已找到金牛座。牡羊座在金牛座的哪一側？','西側','牡羊、金牛依序相鄰。','牡羊座在金牛座以西。'],
   ['冬季夜晚，用牡羊座當起點。往哪一側尋找金牛座？','東側','想想牡羊和金牛在同一帶天空的位置。','金牛座在牡羊座以東。'],
@@ -62,7 +62,7 @@ function puzzleFor(u,index){
     const seasons=['春','夏','秋','冬'],icons={春:'🌸',夏:'☀️',秋:'🍂',冬:'❄️'};
     const mine=u.season[0],month=new Date().getMonth()+1;
     const now=month>=3&&month<=5?'春':month<=8&&month>=6?'夏':month<=11&&month>=9?'秋':'冬';
-    return {type,u,options:seasons.map(s=>icons[s]+' '+s+'天'),answer:seasons.indexOf(mine),prompt:'晚上抬頭看天空，什麼季節最容易找到「'+u.name+'」？',hint:'在「認星星」那一頁有寫最佳觀測時節喔。',explain:u.name+'在'+mine+'天的晚上最容易看到（'+u.season+'）。'+(mine===now?'現在剛好是'+mine+'天，今晚就可以去找找看！':'現在是'+now+'天，要等到'+mine+'天才容易看到喔。')};
+    return {type,u,options:seasons.map(s=>s+'天'),answer:seasons.indexOf(mine),prompt:'晚上抬頭看天空，什麼季節最容易找到「'+u.name+'」？',hint:'在「認星星」那一頁有寫最佳觀測時節喔。',explain:u.name+'在'+mine+'天的晚上最容易看到（'+u.season+'）。'+(mine===now?'現在剛好是'+mine+'天，今晚就可以去找找看！':'現在是'+now+'天，要等到'+mine+'天才容易看到。')};
   }
   if(type==='bright'){
     // 亮星挑戰：一眼就能比大小，不用背任何東西
@@ -78,7 +78,7 @@ function puzzleFor(u,index){
     const spot=mix([[19,22],[77,25],[25,75],[76,76],[52,18],[50,80],[18,48],[84,51],[35,50],[65,50],[40,25],[60,75]],seed).find(([a,b])=>u.points.every(([px,py])=>Math.hypot(a-px,b-py)>=17))||[50,50];
     const real=mix(u.points.map((p,i)=>i),seed+9).slice(0,2).map(i=>({x:u.points[i][0],y:u.points[i][1],right:false}));
     const spots=mix([{x:spot[0],y:spot[1],right:true},...real],seed+3);
-    return {type,u,spot,spots,options:['A 星','B 星','C 星'],answer:spots.findIndex(s=>s.right),prompt:'右邊的星圖偷偷混進一顆小搗蛋星！和左邊比一比，找出它。',hint:'看左邊的星圖，右邊哪一顆在左邊找不到？',explain:'多出來的是 '+A[spots.findIndex(s=>s.right)]+' 星。這就是'+u.name+'真正的樣子。'+u.clue};
+    return {type,u,spot,spots,options:['A 星','B 星','C 星'],answer:spots.findIndex(s=>s.right),prompt:'右邊的星圖混進了一顆多出來的星。和左邊比一比，找出它。',hint:'看左邊的星圖，右邊哪一顆在左邊找不到？',explain:'多出來的是 '+A[spots.findIndex(s=>s.right)]+' 星。這就是'+u.name+'真正的樣子。'+u.clue};
   }
   const amount=u.i-1;
   const route=[...mix(islands.slice(0,u.i),seed).slice(0,amount-1),u].sort((a,b)=>a.i-b.i);
@@ -172,7 +172,7 @@ function pickButtons(q){
 }
 function brightView(q){return tagBoard(q)+pickButtons(q);}
 function extraView(q){
-  return '<div class="fill-grid"><div><h3>原來的星圖</h3>'+puzzleChart(q.u,'原來的星圖，供比對')+'</div><div><h3>混進小搗蛋的星圖</h3>'+tagBoard(q,q.spot)+'</div></div>'+pickButtons(q);
+  return '<div class="fill-grid"><div><h3>原來的星圖</h3>'+puzzleChart(q.u,'原來的星圖，供比對')+'</div><div><h3>多了一顆星的星圖</h3>'+tagBoard(q,q.spot)+'</div></div>'+pickButtons(q);
 }
 function orderView(q,w){
   const placed=q.route.slice(0,w.step);
@@ -189,12 +189,12 @@ function puzzlePanel(u,chapter,feedback){
   const q=puzzleFor(u,chapter.puzzle),w=chapter.work;
   let body;
   if(w.done){
-    body='<div class="result" id="puzzleResult"><p class="rating" aria-hidden="true">✦</p><b>你認識了！</b><p><strong>小知識</strong> '+q.explain+'</p></div><div class="actions">'+button('nextPuzzle',chapter.puzzle===2?'取得星光':'下一個小遊戲','gold')+read('你認識了！小知識。'+q.explain)+'</div>';
+    body='<div class="result" id="puzzleResult"><p class="rating" aria-hidden="true">✦</p><b>你認識了！</b><p><strong>小知識</strong> '+q.explain+'</p></div><div class="actions">'+button('nextPuzzle',chapter.puzzle===2?'取得星光':'下一個星圖挑戰','gold')+read('你認識了！小知識。'+q.explain)+'</div>';
   }else{
     const layout={connect:connectView,fill:fillView,order:orderView,bright:brightView,extra:extraView}[q.type];
     const choices='<div class="choices">'+(q.options??[]).map((s,i)=>'<button class="btn" type="button" data-pick="'+i+'">'+escapeHtml(s)+'</button>').join('')+'</div>';
     body=(layout?layout(q,w):(q.target?puzzleChart(q.target,'辨識用的星圖'):'')+choices)+
       '<p class="feedback" id="islandFeedback" role="status">'+(feedback||(w.hints?hintFor(q,w,w.hints):''))+'</p><div class="actions">'+button('puzzleHint',w.hints===0?'貓頭鷹提示 · 看方向':w.hints===1?'貓頭鷹提示 · 縮小範圍':'重看提示','quiet')+read(puzzleSpeech(q,w))+(q.type==='myth'?button('reviewStory','再聽一次故事','quiet'):button('review','再看一次星星','quiet'))+'</div>';
   }
-  return '<section class="panel" id="puzzle"><p class="eyebrow">小遊戲 '+(chapter.puzzle+1)+' / 3 · '+puzzleNames[q.type]+'</p><h2 tabindex="-1">'+q.prompt+'</h2>'+body+'</section>';
+  return '<section class="panel" id="puzzle"><p class="eyebrow">星圖挑戰 '+(chapter.puzzle+1)+' / 3 · '+puzzleNames[q.type]+'</p><h2 tabindex="-1">'+q.prompt+'</h2>'+body+'</section>';
 }

@@ -207,7 +207,7 @@ function islandNotes(u){
 }
 function reportView(){
   const known=islands.filter(u=>u.i<state.completed);
-  const summary='你已經認識 '+known.length+' 個星座。'+(known.length?known.map(u=>u.name).join('、')+'。':'去宮殿裡交朋友吧！');
+  const summary='你已經認識 '+known.length+' 個星座。'+(known.length?known.map(u=>u.name).join('、')+'。':'到宮殿裡認識更多星座。');
   return '<section class="wrap scene">'+heading('我的收藏','星座圖鑑','認識的星座，都會收在這裡。')+pageBack()+
     '<div class="system-summary"><article class="panel"><b>認識的星座</b><strong>'+known.length+' / 12</strong></article><article class="panel"><b>找到的亮星</b><strong>'+known.length+' 顆</strong></article><article class="panel"><b>聽過的故事</b><strong>'+Math.min(state.visited,12)+' 個</strong></article></div>'+
     '<div class="actions">'+read(summary)+'</div>'+
