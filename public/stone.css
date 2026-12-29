@@ -126,3 +126,20 @@ html.calm .vn-actor .fig,html.calm .spark,html.calm .vn-actor.talking .artbox,ht
 .avatar-art.figure-art.pottery-avatar svg{overflow:hidden}
 .traveler-profile .avatar-art.figure-art.pottery-avatar{width:78px;height:78px}
 .climb-marker .avatar-art.figure-art.pottery-avatar,.compact-walk .avatar-art.figure-art.pottery-avatar{width:62px;height:62px;border-radius:12px}
+/* 神殿浮雕（抵達畫面）：改古典版畫，羊皮紙底 */
+.relief-tablet{--sprites:url("sprites-engraving.webp");background:#e3d2ac;box-shadow:inset 0 0 0 3px #e3d2ac,inset 0 0 0 4px #7a5a2a88,0 0 22px #d9853a44}
+/* 過關揭曉：深藍夜色底、淺色刻線的版畫（反白），讓上面點亮的星星看得清楚 */
+.reveal-relief{--sprites:url("sprites-engraving.webp")}
+.reveal-relief .pottery{background:#0b1226;box-shadow:0 0 28px #8fb4ff44}
+.reveal-relief .pottery::before,.reveal-relief .pottery::after{border-color:#9fb6e099}
+.reveal-relief .pottery .portrait{filter:invert(1) saturate(.4);opacity:.88}
+/* 真實天文資料小卡 */
+.astro-card{margin:14px 0;padding:14px 16px;border:1px solid #b08d57aa;border-radius:12px;background:#0f1b33cc;box-shadow:inset 0 0 0 3px #0f1b33,inset 0 0 0 4px #b08d5755}
+.astro-card h3{margin:0 0 8px;font-size:1.05rem;color:#ffe29a}
+.astro-card dl{display:grid;gap:7px;margin:0}
+.astro-card dl div{display:grid;grid-template-columns:5.2em 1fr;gap:10px;align-items:baseline}
+.astro-card dt{color:#cdbf9f;font-size:.88rem}
+.astro-card dd{margin:0;color:#f3e6cc;line-height:1.6}
+.astro-note{margin:10px 0 0;padding-top:9px;border-top:1px dashed #b08d5766;color:#f3e6cc;line-height:1.7}
+.astro-note b{color:#ffe29a}
+@media(max-width:520px){.astro-card dl div{grid-template-columns:1fr;gap:1px}}

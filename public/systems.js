@@ -212,7 +212,7 @@ function islandNotes(u){
   return '<section class="wrap scene">'+heading('冒險日記',u.palace+' · '+u.name)+
     '<div class="actions page-back">'+navButton('journal','返回冒險日記','quiet')+button('returnVoyage','回到冒險','quiet')+'</div>'+
     '<div class="island-grid"><section class="panel"><p class="eyebrow">故事時間 · 希臘神話</p><h2>'+u.speaker+'</h2>'+art(u)+'<ol class="story-lines">'+u.dialogue.map(line=>'<li>'+line+'</li>').join('')+'</ol><p class="sub">'+u.takeaway+'</p><div class="actions">'+readAll(u)+'</div></section>'+
-    '<section class="panel"><p class="eyebrow">星空小秘密</p><h2>'+u.name+'的星空筆記</h2>'+starBoard(u)+starFacts(u)+'<p class="sub">'+u.clue+' 星圖依實際星星位置繪製，北方在上、東方在左；星星越大代表看起來越亮。</p><div class="actions">'+read(u.name+'。'+u.clue+' '+u.position+' 代表亮星是'+u.star+'。最佳觀測時節是'+u.windson+'。')+'</div></section></div></section>';
+    '<section class="panel"><p class="eyebrow">星空小秘密</p><h2>'+u.name+'的星空筆記</h2>'+starBoard(u)+starFacts(u)+astroCard(u)+'<p class="sub">'+u.clue+' 星圖依實際星星位置繪製，北方在上、東方在左；星星越大代表看起來越亮。</p><div class="actions">'+read(u.name+'。'+u.clue+' '+u.position+' 代表亮星是'+u.star+'。最佳觀測時節是'+u.windson+'。')+'</div></section></div></section>';
 }
 function reportView(){
   const known=islands.filter(u=>u.i<state.completed);
