@@ -143,3 +143,13 @@ html.calm .vn-actor .fig,html.calm .spark,html.calm .vn-actor.talking .artbox,ht
 .astro-note{margin:10px 0 0;padding-top:9px;border-top:1px dashed #b08d5766;color:#f3e6cc;line-height:1.7}
 .astro-note b{color:#ffe29a}
 @media(max-width:520px){.astro-card dl div{grid-template-columns:1fr;gap:1px}}
+/* 標題字體統一：標題、小標題、卡片抬頭、按鈕文字都用襯線體（內文維持黑體，小朋友讀起來比較輕鬆） */
+h1,h2,h3,h4,.eyebrow,.vn-name,.nametag,.steps li,.system-summary b,.learn-facts dt,.astro-card h3,.astro-note b,.btn,.navbar nav button,.tabs button,.dome-tools .btn{font-family:var(--serif)}
+.eyebrow{letter-spacing:.14em}
+.steps li{font-weight:600}
+/* 冒險日記的圓形角色章、地圖上的小角色章：改古典版畫（羊皮紙底） */
+.palace-sign,.compass-wheel+.journal article{--sprites:url("sprites-engraving.webp")}
+.palace-sign{background-color:#e3d2ac}
+.compass-wheel+.journal article::after{background-color:#e3d2ac}
+/* 還沒解鎖的宮殿剪影：改用版畫線條（淡藍墨線），和已解鎖的角色畫風一致 */
+.sealed::before,.shrine .shadow-sign{background-image:url("sprites-shadow-engraving.webp")}
