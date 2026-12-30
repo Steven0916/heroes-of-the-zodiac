@@ -77,7 +77,7 @@ function stateSeasons(){
   if(!Array.isArray(state.seasons))state.seasons=[false,false,false,false];
   return state.seasons;
 }
-const unlocked=i=>state.ready&&state.completed>=LEVELS[i].need;
+const unlocked=()=>true; // 獨立關卡：不需要先通過十二宮
 
 // 把赤經赤緯換成圖上位置：以星群中心為準，東在左邊、北在上方
 function layout(L){
@@ -161,8 +161,7 @@ function listView(){
       (done[i]?'<p class="season-badge">✦ 已拿到「'+L.name+'」星光</p>':'')+'</article>';
   }).join('');
   const total=done.filter(Boolean).length;
-  return heading('季節星象','季節大三角與秋季四邊形','和十二宮一樣有故事、認星星和星圖挑戰。每通過三座宮殿，就解鎖一關。已完成 '+total+' / 4。')+
-    '<div class="actions page-back">'+button('returnVoyage','回到冒險','quiet')+'</div>'+
+  return heading('季節星象','四季星群關卡','四個獨立的關卡，不用先通過十二宮，想玩哪個都可以。每一關都有故事、認星星和星圖挑戰。已完成 '+total+' / 4。')+
     '<div class="season-grid">'+cards+'</div>';
 }
 
@@ -285,20 +284,8 @@ function advanceStory(){
 document.addEventListener('zodiac:rendered',()=>{
   if(page==='seasons')draw();
   else{level=null;step=0;}
-  if(page==='sanctuary')banner();
   drawerLink();
 });
-function banner(){
-  if(document.querySelector('.season-banner')||!state.ready)return;
-  const host=document.querySelector('.moon-sanctuary');
-  if(!host)return;
-  const ready=LEVELS.findIndex((L,i)=>unlocked(i)&&!stateSeasons()[i]);
-  const done=stateSeasons().filter(Boolean).length;
-  const el=document.createElement('div');
-  el.className='season-banner';
-  el.innerHTML='<div><b>季節星象關卡</b><span>'+(ready>=0?'新的關卡解鎖了：'+LEVELS[ready].name:done===4?'四個季節星象都完成了':'每通過三座宮殿，解鎖一個季節星象')+'（'+done+' / 4）</span></div><button type="button" class="btn '+(ready>=0?'gold':'')+'" data-nav="seasons">前往</button>';
-  host.append(el);
-}
 function drawerLink(){
   const group=document.querySelector('#drawer .drawer-group.small:last-of-type');
   if(!group||group.querySelector('[data-nav=seasons]'))return;

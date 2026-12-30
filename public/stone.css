@@ -214,3 +214,9 @@ h1,h2,h3,h4,.eyebrow,.vn-name,.nametag,.steps li,.system-summary b,.learn-facts 
 .season-chart .spike{stroke-width:1.1;opacity:.6}
 .season-star:not(.lit) .spike{opacity:0}
 .season-chart .season-line:not(.glow){stroke:#ffe9b0;stroke-width:2.2}
+/* 導覽列多一個「季節星象」：手機底部列改成依按鈕數量平均分欄 */
+.navbar nav button[data-nav=seasons]::before{content:"△"}
+@media(max-width:700px){
+  .navbar nav{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+  .navbar nav button{font-size:.58rem;letter-spacing:-.02em}
+}
