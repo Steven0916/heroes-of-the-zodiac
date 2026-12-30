@@ -122,8 +122,8 @@ function consFig(t,group){
 }
 function consSet(L){
   const seen=new Set(),out=[];
-  L.stars.forEach(t=>{if(!seen.has(t.con)){seen.add(t.con);out.push(consFig(t,L.stars.filter(g=>g.con===t.con)));}});
-  return '<div class="cons-set">'+out.join('')+'</div>';
+  L.stars.forEach(t=>{if(!seen.has(t.con)){seen.add(t.con);out.push(consFig(t,L.stars.filter(g=>g.con===t.con)).replace('<figure class="cons-fig"','<figure class="cons-fig" style="--k:'+out.length+'"'));}});
+  return '<div class="cons-set" style="--cd:'+(L.stars.length*.8+.9).toFixed(1)+'s">'+out.join('')+'</div>';
 }
 function rel(a,b){let d=a-b;while(d>180)d-=360;while(d<-180)d+=360;return d;}
 
@@ -137,16 +137,16 @@ function uOf(L){
     edges:L.stars.map((_,i)=>[i,(i+1)%n]),mags:L.stars.map(t=>t.m)};
 }
 // names：星名與星座；hidden：只顯示編號（連星星）；linesUpTo：畫幾條線
-function diagram(L,{names,hidden,linesUpTo}){
+function diagram(L,{names,hidden,linesUpTo,reveal}){
   const U=uOf(L),n=L.stars.length;
-  const lines=U.edges.slice(0,linesUpTo).map(([a,b])=>{const [x1,y1]=U.points[a],[x2,y2]=U.points[b];return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="#dfb87a" stroke-width="2" vector-effect="non-scaling-stroke"/>';}).join('');
+  const lines=U.edges.slice(0,linesUpTo).map(([a,b])=>{const [x1,y1]=U.points[a],[x2,y2]=U.points[b];return '<line'+(reveal?' class="rv-line" style="--i:'+a+'"':'')+' x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="#dfb87a" stroke-width="2" vector-effect="non-scaling-stroke"/>';}).join('');
   const dots=U.points.map(([x,y],i)=>{
     const lit=!hidden||i<tapped;
     if(hidden)return '<button type="button" class="point '+(i<tapped?'done':'')+(i===tapped?' season-next':'')+'" style="left:'+x+'%;top:'+y+'%;z-index:'+(n-i)+'" data-star="'+i+'" aria-label="第 '+(i+1)+' 顆星"><span aria-hidden="true">'+starGlyph(U,i)+'</span><small aria-hidden="true">'+(i+1)+'</small></button>';
-    return '<span class="point" aria-hidden="true" style="left:'+x+'%;top:'+y+'%">'+starGlyph(U,i)+'</span>';
+    return '<span class="point" aria-hidden="true" style="left:'+x+'%;top:'+y+'%;--i:'+i+'">'+starGlyph(U,i)+'</span>';
   }).join('');
-  const tags=names?U.points.map(([x,y],i)=>'<span class="season-tag'+(y>62?' up':'')+'" style="left:'+x+'%;top:'+y+'%"><b>'+L.stars[i].n+'</b><i>'+L.stars[i].con+'</i></span>').join(''):'';
-  return '<div class="night-board'+(hidden?' connect':'')+' season-board" role="img" aria-label="'+L.name+'的星圖">'+spaceDots()+'<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+lines+'</svg>'+dots+tags+'</div>';
+  const tags=names?U.points.map(([x,y],i)=>'<span class="season-tag'+(y>62?' up':'')+'" style="left:'+x+'%;top:'+y+'%;--i:'+i+'"><b>'+L.stars[i].n+'</b><i>'+L.stars[i].con+'</i></span>').join(''):'';
+  return '<div class="night-board'+(hidden?' connect':'')+(reveal?' reveal':'')+' season-board" role="img" aria-label="'+L.name+'的星圖">'+spaceDots()+'<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+lines+'</svg>'+dots+tags+'</div>';
 }
 
 function stepper(){
@@ -228,7 +228,7 @@ function levelView(){
     body=challengeView(L);
   }else{
     body='<section class="panel reward moon-reward season-reward" style="--palace-tone:'+L.tone+'"><p class="eyebrow" style="justify-content:center">這一關完成</p><h2 tabindex="-1">'+L.name+'的星圖揭曉</h2>'+
-      diagram(L,{names:true,hidden:false,linesUpTo:L.stars.length})+'<h3 class="cons-title">它們分別屬於這些星座</h3><p class="cons-note">金線是星座的連法，發光的是這一關的亮星。</p>'+consSet(L)+
+      diagram(L,{names:true,hidden:false,linesUpTo:L.stars.length,reveal:true})+'<div class="actions" style="justify-content:center">'+button('seasonReplay','再看一次點亮','quiet')+'</div><h3 class="cons-title">它們分別屬於這些星座</h3><p class="cons-note">金線是星座的連法，發光的是這一關的亮星。</p>'+consSet(L)+
       table(L)+
       '<p class="sub">'+L.takeaway+'</p><p class="reward-token">獲得「'+L.name+'」星光</p>'+
       '<div class="actions" style="justify-content:center">'+navButton('sky','到星空看看這個星群','gold')+button('seasonBack','回到季節星象','quiet')+'</div></section>';
@@ -263,6 +263,13 @@ function draw(){
   if(!root)return;
   root.innerHTML=level===null?listView():levelView();
   if(level!==null&&step===1)typeIn();
+  if(level!==null&&step===4)revealSound();
+}
+// 星星一顆顆亮起時配上音階
+let rvToken=0;
+function revealSound(){
+  const my=++rvToken,n=LEVELS[level].stars.length;
+  for(let i=0;i<n;i++)setTimeout(()=>{if(my!==rvToken||page!=='seasons'||step!==4)return;try{voyageAudio.answer('right',Math.min(i+1,7));}catch{}},i*800+300);
 }
 // 故事一個字一個字打出來
 let typer=null,finishNow=null;
@@ -311,11 +318,47 @@ function drawerLink(){
   group.append(b);
 }
 
+// 手指（或滑鼠）一路拖過去連星星：碰到下一顆就亮，拖錯不扣分；原本逐顆點的方式仍可用
+let sdrag=null,squiet=0;
+const clearRubber=()=>document.querySelectorAll('.rubber').forEach(n=>n.remove());
+document.addEventListener('pointerdown',e=>{
+  if(page!=='seasons'||step!==3||sub!==0||!e.target.closest?.('.season-board.connect'))return;
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  sdrag={id:e.pointerId,sx:e.clientX,sy:e.clientY,moved:false};
+});
+document.addEventListener('pointermove',e=>{
+  if(!sdrag||e.pointerId!==sdrag.id)return;
+  if(!sdrag.moved&&Math.hypot(e.clientX-sdrag.sx,e.clientY-sdrag.sy)<8)return;
+  sdrag.moved=true;
+  let board=document.querySelector('.season-board.connect');
+  const L=level!==null&&LEVELS[level];
+  if(!board||!L||tapped>=L.stars.length){clearRubber();return;}
+  const U=uOf(L),r=board.getBoundingClientRect(),next=U.points[tapped];
+  if(Math.hypot(e.clientX-r.left-next[0]/100*r.width,e.clientY-r.top-next[1]/100*r.height)<Math.max(30,r.width*.07)){
+    tapped++;note='';squiet=Date.now()+400;
+    try{voyageAudio.answer('right',Math.min(tapped,7));}catch{}
+    draw();
+    board=document.querySelector('.season-board.connect');
+    if(!board||tapped>=L.stars.length){clearRubber();return;}
+  }
+  clearRubber();
+  if(tapped>0){
+    const r2=board.getBoundingClientRect(),from=U.points[tapped-1];
+    const x=(e.clientX-r2.left)/r2.width*100,y=(e.clientY-r2.top)/r2.height*100;
+    board.insertAdjacentHTML('beforeend','<svg class="rubber" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line x1="'+from[0]+'" y1="'+from[1]+'" x2="'+x+'" y2="'+y+'" vector-effect="non-scaling-stroke"/></svg>');
+  }
+});
+const sdragEnd=()=>{if(sdrag?.moved)squiet=Date.now()+350;sdrag=null;clearRubber();};
+document.addEventListener('pointerup',sdragEnd);
+document.addEventListener('pointercancel',sdragEnd);
+document.addEventListener('click',e=>{if(Date.now()<squiet){e.stopPropagation();e.preventDefault();}},true);
+
 document.addEventListener('click',e=>{
   if(page!=='seasons')return;
   const t=e.target;
   const start=t.closest('[data-season-start]');
   if(start){const i=+start.dataset.seasonStart;if(unlocked(i)){level=i;go(0);}return;}
+  if(t.closest('#seasonReplay')){const y=window.scrollY;draw();window.scrollTo(0,y);return;}
   if(t.closest('#seasonBack')){level=null;draw();window.scrollTo(0,0);return;}
   if(t.closest('#seasonNext')){
     if(step===0||step===2)go(step+1);
