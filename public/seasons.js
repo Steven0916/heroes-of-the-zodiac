@@ -228,7 +228,7 @@ function levelView(){
     body=challengeView(L);
   }else{
     body='<section class="panel reward moon-reward season-reward" style="--palace-tone:'+L.tone+'"><p class="eyebrow" style="justify-content:center">這一關完成</p><h2 tabindex="-1">'+L.name+'的星圖揭曉</h2>'+
-      diagram(L,{names:true,hidden:false,linesUpTo:L.stars.length,reveal:true})+'<div class="actions" style="justify-content:center">'+button('seasonReplay','再看一次點亮','quiet')+'</div>'+consSet(L)+
+      diagram(L,{names:true,hidden:false,linesUpTo:L.stars.length,reveal:true})+'<div class="actions" style="justify-content:center">'+button('seasonReplay','再看一次點亮','quiet')+'</div>'+
       table(L)+
       '<p class="sub">'+L.takeaway+'</p><p class="reward-token">獲得「'+L.name+'」星光</p>'+
       '<div class="actions" style="justify-content:center">'+navButton('sky','到星空看看這個星群','gold')+button('seasonBack','回到季節星象','quiet')+'</div></section>';
