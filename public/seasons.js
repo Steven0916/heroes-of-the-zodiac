@@ -95,8 +95,9 @@ function layout(L){
 const CONID={'獵戶座':'Ori','大犬座':'CMa','小犬座':'CMi','牧夫座':'Boo','處女座':'Vir','獅子座':'Leo','天琴座':'Lyr','天鷹座':'Aql','天鵝座':'Cyg','飛馬座':'Peg','仙女座':'And'};
 // 星座連線圖：用星表裡的真實連線，標出這顆亮星的位置
 function consFig(t,group){
-  const c=(typeof skyData!=="undefined")&&skyData.lines.find(l=>l.id===CONID[t.con]);
-  if(!c)return '';
+  const fig=window.consFigs&&window.consFigs[CONID[t.con]];
+  if(!fig||typeof skyData==="undefined")return '';
+  const c={lines:fig};
   // 以星座中心為切點的球面投影（東在左、北在上），比直接攤平更接近真實形狀
   const raw=c.lines.flat().concat(group.map(g=>[g.ra,g.dec]));
   const a0=raw.reduce((q,p)=>q+rel(p[0],raw[0][0]),0)/raw.length+raw[0][0];
@@ -114,7 +115,7 @@ function consFig(t,group){
   const fx=p=>f(p).map(v=>v.toFixed(1));
   const lines=segs.map(l=>'<polyline points="'+l.map(p=>fx(p).join(',')).join(' ')+'" fill="none" stroke="#dfb87a" stroke-width="1.8" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>').join('');
   // 真實星表裡的星：越亮越大；圖面範圍內的暗星也畫出來
-  const dots=skyData.stars.filter(st=>st[2]<5.2).map(st=>{
+  const dots=skyData.stars.filter(st=>st[2]<4.4).map(st=>{
     const q=f(P(st[0],st[1]));if(q[0]<-2||q[0]>102||q[1]<-2||q[1]>102)return '';
     const r=Math.max(.5,Math.min(3.1,2.7-st[2]*.45));
     return '<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="'+r.toFixed(2)+'" fill="#fff4d6" opacity="'+(st[2]<3.6?.95:.6)+'"/>';
