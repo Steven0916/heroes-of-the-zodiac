@@ -195,3 +195,22 @@ h1,h2,h3,h4,.eyebrow,.vn-name,.nametag,.steps li,.system-summary b,.learn-facts 
 .season-tablet{display:grid;place-items:center}
 .reward-token{margin:8px 0;color:#ffe29a;font-weight:700;font-family:var(--serif)}
 #seasonRoot .vn{width:100%;max-width:1000px;margin-inline:auto}
+/* 季節星象美化 */
+.season-card{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 0,color-mix(in srgb,var(--tone,#e2c485) 22%,transparent),transparent 62%),linear-gradient(#142243,#0e1830);border-top:3px solid var(--tone,#e2c485)}
+.season-card.done{box-shadow:0 0 0 1px #e2c485aa,0 0 22px color-mix(in srgb,var(--tone,#e2c485) 40%,transparent)}
+.season-emblem{display:block;width:100%;max-width:210px;margin:0 auto 6px;height:auto;filter:drop-shadow(0 2px 8px #0008)}
+.season-card.locked .season-emblem{filter:grayscale(1) brightness(.6)}
+.season-card.locked::after{content:"";position:absolute;right:14px;top:14px;width:34px;height:34px;border-radius:50%;background:#0a0503 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10V8a5 5 0 0 1 10 0v2M5 10h14v10H5z' fill='none' stroke='%23e2c485' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E") center/62% no-repeat;border:1px solid #e2c485}
+.season-card h2{text-align:center}
+.season-card .eyebrow{justify-content:center}
+.season-cons{text-align:center}
+.season-card .actions{justify-content:center}
+.season-chart{border:2px solid #e2c485;box-shadow:0 0 0 4px #0b1226,0 0 0 5px #b08d5788,0 10px 26px #0009,0 0 34px color-mix(in srgb,var(--tone,#e2c485) 35%,transparent)}
+.season-chart .dir{fill:#e2c485;font-size:13px;font-family:var(--serif);opacity:.8}
+.season-chart .corner{stroke:#e2c485;stroke-width:2;opacity:.75}
+.season-chart .season-fill{fill-opacity:.1;stroke:none}
+.season-chart .season-mark{fill:var(--tone);opacity:.13;font-size:56px;font-family:var(--serif);font-weight:700;letter-spacing:.1em;dominant-baseline:middle}
+.season-chart .season-line.glow{stroke:var(--tone);stroke-width:6;opacity:.55}
+.season-chart .spike{stroke-width:1.1;opacity:.6}
+.season-star:not(.lit) .spike{opacity:0}
+.season-chart .season-line:not(.glow){stroke:#ffe9b0;stroke-width:2.2}

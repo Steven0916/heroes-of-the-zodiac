@@ -97,11 +97,22 @@ function rel(a,b){let d=a-b;while(d>180)d-=360;while(d<-180)d+=360;return d;}
 // names：顯示星名與星座；hidden：只顯示數字（連星星用）；lit：哪幾顆已點亮；linesUpTo：畫幾條線
 function diagram(L,{names,hidden,linesUpTo,delay=false}){
   const {pos,bg}=layout(L),n=L.stars.length;
-  let svg='<svg class="season-chart" viewBox="0 0 400 300" role="img" aria-label="'+L.name+'的星圖">';
-  svg+='<rect width="400" height="300" rx="14" fill="#0a1228"/>';
+  let svg='<svg class="season-chart" style="--tone:'+L.tone+'" viewBox="0 0 400 300" role="img" aria-label="'+L.name+'的星圖">';
+  svg+='<defs><radialGradient id="sk'+L.key+'" cx=".5" cy=".5" r=".75"><stop offset="0" stop-color="#14224a"/><stop offset="1" stop-color="#070d20"/></radialGradient>'+
+    '<filter id="gl'+L.key+'" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3.2"/></filter></defs>';
+  svg+='<rect width="400" height="300" rx="14" fill="url(#sk'+L.key+')"/>';
+  // 同心圈與十字，像古代星盤
+  svg+='<g class="season-grid" fill="none" stroke="'+L.tone+'" opacity=".16"><circle cx="200" cy="150" r="70"/><circle cx="200" cy="150" r="125"/><path d="M200 12V288M12 150H388"/></g>';
+  svg+='<text class="dir" x="200" y="26" text-anchor="middle">北</text><text class="dir" x="18" y="154" text-anchor="middle">東</text><text class="dir" x="382" y="154" text-anchor="middle">西</text><text class="dir" x="200" y="288" text-anchor="middle">南</text>';
+  svg+='<path class="corner" d="M8 26V8H26M374 8H392V26M392 274V292H374M26 292H8V274" fill="none"/>';
   svg+=bg.map(s=>'<circle cx="'+s.x.toFixed(1)+'" cy="'+s.y.toFixed(1)+'" r="'+Math.max(.5,(5.6-s.m)*.45).toFixed(2)+'" fill="#cfd9f2" opacity="'+(s.m<3.5?.85:.5)+'"/>').join('');
+  if(linesUpTo>=n){
+    svg+='<polygon class="season-fill" points="'+pos.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')+'" fill="'+L.tone+'"/>';
+    if(names){const cx=pos.reduce((s,p)=>s+p[0],0)/n,cy=pos.reduce((s,p)=>s+p[1],0)/n;svg+='<text class="season-mark" x="'+cx.toFixed(1)+'" y="'+cy.toFixed(1)+'" text-anchor="middle">'+L.name.slice(0,2)+'</text>';}
+  }
   for(let i=0;i<linesUpTo;i++){
     const a=pos[i],b=pos[(i+1)%n];
+    svg+='<line class="season-line glow" filter="url(#gl'+L.key+')" style="animation-delay:'+(delay?(.5+i*.55).toFixed(2):0)+'s" x1="'+a[0].toFixed(1)+'" y1="'+a[1].toFixed(1)+'" x2="'+b[0].toFixed(1)+'" y2="'+b[1].toFixed(1)+'"/>';
     svg+='<line class="season-line" style="animation-delay:'+(delay?(.5+i*.55).toFixed(2):0)+'s" x1="'+a[0].toFixed(1)+'" y1="'+a[1].toFixed(1)+'" x2="'+b[0].toFixed(1)+'" y2="'+b[1].toFixed(1)+'"/>';
   }
   L.stars.forEach((t,i)=>{
@@ -109,7 +120,8 @@ function diagram(L,{names,hidden,linesUpTo,delay=false}){
     svg+='<g class="season-star'+(hidden&&i===tapped?' next':'')+(lit?' lit':'')+'"'+(hidden?' data-star="'+i+'" tabindex="0" role="button" aria-label="第 '+(i+1)+' 顆星"':'')+'>';
     svg+='<circle class="hit" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="26" fill="transparent"/>';
     svg+='<circle class="halo" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="15" fill="'+t.color+'" opacity=".22"/>';
-    svg+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="6.2" fill="'+t.color+'"/>';
+    svg+='<path class="spike" d="M'+(x-19).toFixed(1)+' '+y.toFixed(1)+'H'+(x+19).toFixed(1)+'M'+x.toFixed(1)+' '+(y-19).toFixed(1)+'V'+(y+19).toFixed(1)+'" stroke="'+t.color+'"/>';
+    svg+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="6.2" fill="'+t.color+'"/><circle cx="'+(x-1.8).toFixed(1)+'" cy="'+(y-1.8).toFixed(1)+'" r="2" fill="#fff" opacity=".85"/>';
     if(hidden)svg+='<text class="num" x="'+(x+11).toFixed(1)+'" y="'+(y-9).toFixed(1)+'">'+(i+1)+'</text>';
     if(names){
       const y1=above?y-26:y+22,y2=above?y-12:y+36;
@@ -131,11 +143,19 @@ function table(L){
 function owlArt(){
   return '<div class="artbox owl-art" role="img" aria-label="雅典娜的貓頭鷹金幣"><img src="owl-coin.svg" alt=""></div>';
 }
+// 卡片上的小徽記：這個星群的形狀
+function emblem(L){
+  const {pos}=layout(L),n=L.stars.length;
+  const pts=pos.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+  return '<svg class="season-emblem" viewBox="0 0 400 300" aria-hidden="true"><circle cx="200" cy="150" r="138" fill="none" stroke="'+L.tone+'" stroke-width="3" opacity=".5"/><circle cx="200" cy="150" r="124" fill="none" stroke="'+L.tone+'" stroke-width="1.5" stroke-dasharray="3 7" opacity=".6"/>'+
+    '<polygon points="'+pts+'" fill="'+L.tone+'" fill-opacity=".14" stroke="'+L.tone+'" stroke-width="5" stroke-linejoin="round"/>'+
+    pos.map((p,i)=>'<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="13" fill="'+L.stars[i].color+'"/><circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="24" fill="'+L.stars[i].color+'" opacity=".2"/>').join('')+'</svg>';
+}
 function listView(){
   const done=stateSeasons();
   const cards=LEVELS.map((L,i)=>{
     const ok=unlocked(i),left=Math.max(0,L.need-state.completed);
-    return '<article class="panel season-card'+(ok?'':' locked')+(done[i]?' done':'')+'"><p class="eyebrow">'+L.season+'星象</p><h2>'+L.name+'</h2>'+
+    return '<article class="panel season-card'+(ok?'':' locked')+(done[i]?' done':'')+'" style="--tone:'+L.tone+'">'+emblem(L)+'<p class="eyebrow">'+L.season+'星象</p><h2>'+L.name+'</h2>'+
       '<p class="season-cons">'+L.stars.map(t=>t.n+'（'+t.con+'）').join('、')+'</p>'+
       (ok?'<div class="actions"><button type="button" class="btn '+(done[i]?'':'gold')+'" data-season-start="'+i+'">'+(done[i]?'再玩一次':'前往關卡')+'</button></div>':'<p class="season-lock">通過'+L.after+'後解鎖（還差 '+left+' 座宮殿）</p>')+
       (done[i]?'<p class="season-badge">✦ 已拿到「'+L.name+'」星光</p>':'')+'</article>';
