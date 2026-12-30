@@ -97,19 +97,30 @@ const CONID={'獵戶座':'Ori','大犬座':'CMa','小犬座':'CMi','牧夫座':'
 function consFig(t,group){
   const c=(typeof skyData!=="undefined")&&skyData.lines.find(l=>l.id===CONID[t.con]);
   if(!c)return '';
-  const k=Math.cos(t.dec*Math.PI/180);
-  const P=(ra,dec)=>[-rel(ra,t.ra)*k,-dec];
+  // 以星座中心為切點的球面投影（東在左、北在上），比直接攤平更接近真實形狀
+  const raw=c.lines.flat().concat(group.map(g=>[g.ra,g.dec]));
+  const a0=raw.reduce((q,p)=>q+rel(p[0],raw[0][0]),0)/raw.length+raw[0][0];
+  const d0=raw.reduce((q,p)=>q+p[1],0)/raw.length;
+  const sd0=Math.sin(d0*R),cd0=Math.cos(d0*R);
+  const P=(ra,dec)=>{const da=rel(ra,a0)*R,d=dec*R;const cc=sd0*Math.sin(d)+cd0*Math.cos(d)*Math.cos(da);
+    return [-Math.cos(d)*Math.sin(da)/cc,-(cd0*Math.sin(d)-sd0*Math.cos(d)*Math.cos(da))/cc];};
   const segs=c.lines.map(l=>l.map(([r,d])=>P(r,d)));
   const all=segs.flat().concat(group.map(g=>P(g.ra,g.dec)));
   const xs=all.map(p=>p[0]),ys=all.map(p=>p[1]);
   const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
-  const sc=Math.min(86/Math.max(x1-x0,1),86/Math.max(y1-y0,1));
+  const sc=Math.min(80/Math.max(x1-x0,1e-6),80/Math.max(y1-y0,1e-6));
   const ox=(100-(x1-x0)*sc)/2,oy=(100-(y1-y0)*sc)/2;
-  const f=p=>[(ox+(p[0]-x0)*sc).toFixed(1),(oy+(p[1]-y0)*sc).toFixed(1)];
-  const lines=segs.map(l=>'<polyline points="'+l.map(p=>f(p).join(',')).join(' ')+'" fill="none" stroke="#dfb87a" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>').join('');
-  const dots=segs.flat().map(p=>{const q=f(p);return '<circle cx="'+q[0]+'" cy="'+q[1]+'" r="1.5" fill="#fff4d6" opacity=".85"/>';}).join('');
-  const marks=group.map(g=>{const h=f(P(g.ra,g.dec));return '<circle cx="'+h[0]+'" cy="'+h[1]+'" r="7" fill="'+g.color+'" opacity=".3"/><circle cx="'+h[0]+'" cy="'+h[1]+'" r="3.4" fill="'+g.color+'" stroke="#fff" stroke-width="1" vector-effect="non-scaling-stroke"/>';}).join('');
-  return '<figure class="cons-fig"><div class="night-board compact">'+spaceDots()+'<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'+lines+dots+marks+'</svg></div><figcaption><b>'+t.con+'</b><span>亮星：'+group.map(g=>g.n).join('、')+'</span></figcaption></figure>';
+  const f=p=>[ox+(p[0]-x0)*sc,oy+(p[1]-y0)*sc];
+  const fx=p=>f(p).map(v=>v.toFixed(1));
+  const lines=segs.map(l=>'<polyline points="'+l.map(p=>fx(p).join(',')).join(' ')+'" fill="none" stroke="#dfb87a" stroke-width="1.8" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>').join('');
+  // 真實星表裡的星：越亮越大；圖面範圍內的暗星也畫出來
+  const dots=skyData.stars.filter(st=>st[2]<5.2).map(st=>{
+    const q=f(P(st[0],st[1]));if(q[0]<-2||q[0]>102||q[1]<-2||q[1]>102)return '';
+    const r=Math.max(.5,Math.min(3.1,2.7-st[2]*.45));
+    return '<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="'+r.toFixed(2)+'" fill="#fff4d6" opacity="'+(st[2]<3.6?.95:.6)+'"/>';
+  }).join('');
+  const marks=group.map(g=>{const h=fx(P(g.ra,g.dec));return '<circle cx="'+h[0]+'" cy="'+h[1]+'" r="7.5" fill="'+g.color+'" opacity=".3"/><circle cx="'+h[0]+'" cy="'+h[1]+'" r="3.4" fill="'+g.color+'" stroke="#fff" stroke-width="1" vector-effect="non-scaling-stroke"/>';}).join('');
+  return '<figure class="cons-fig"><div class="night-board compact">'+spaceDots()+'<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'+dots+lines+marks+'</svg></div><figcaption><b>'+t.con+'</b><span>亮星：'+group.map(g=>g.n).join('、')+'</span></figcaption></figure>';
 }
 function consSet(L){
   const seen=new Set(),out=[];
@@ -219,7 +230,7 @@ function levelView(){
     body=challengeView(L);
   }else{
     body='<section class="panel reward moon-reward season-reward" style="--palace-tone:'+L.tone+'"><p class="eyebrow" style="justify-content:center">這一關完成</p><h2 tabindex="-1">'+L.name+'的星圖揭曉</h2>'+
-      diagram(L,{names:true,hidden:false,linesUpTo:L.stars.length})+'<h3 class="cons-title">它們分別屬於這些星座</h3>'+consSet(L)+
+      diagram(L,{names:true,hidden:false,linesUpTo:L.stars.length})+'<h3 class="cons-title">它們分別屬於這些星座</h3><p class="cons-note">星點大小代表亮度，金線是星座連線，發光的是這一關的亮星。</p>'+consSet(L)+
       table(L)+
       '<p class="sub">'+L.takeaway+'</p><p class="reward-token">獲得「'+L.name+'」星光</p>'+
       '<div class="actions" style="justify-content:center">'+navButton('sky','到星空看看這個星群','gold')+button('seasonBack','回到季節星象','quiet')+'</div></section>';
