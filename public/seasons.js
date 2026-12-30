@@ -5,12 +5,12 @@
 (()=>{
 const R=Math.PI/180;
 const LEVELS=[
-  {key:'winter',name:'冬季大三角',season:'冬季',need:3,after:'牡羊座、金牛座、雙子座',shape:'三角形',tone:'#9fc8ff',
+  {key:'winter',atmos:['#0a1730','#1f4f7a','#bfe3ff',30,20],name:'冬季大三角',season:'冬季',need:3,after:'牡羊座、金牛座、雙子座',shape:'三角形',tone:'#9fc8ff',
    tip:'冬天的夜晚，先找到獵戶座腰帶上三顆排成一列的星，再往左上找橘紅色的參宿四。它和全天最亮的天狼星、小犬座的南河三，連成一個大三角形。',
    stars:[
-     {n:'參宿四',en:'Betelgeuse',con:'獵戶座',mag:'約 0.5 等（亮度會變）',ly:'約 550～700 光年',ra:88.79,dec:7.41,color:'#ffb27a'},
-     {n:'天狼星',en:'Sirius',con:'大犬座',mag:'−1.5 等',ly:'約 8.6 光年',ra:101.29,dec:-16.72,color:'#cfe3ff'},
-     {n:'南河三',en:'Procyon',con:'小犬座',mag:'0.3 等',ly:'約 11.5 光年',ra:114.83,dec:5.22,color:'#fff4d6'}],
+     {n:'參宿四',m:0.5,en:'Betelgeuse',con:'獵戶座',mag:'約 0.5 等（亮度會變）',ly:'約 550～700 光年',ra:88.79,dec:7.41,color:'#ffb27a'},
+     {n:'天狼星',m:-1.46,en:'Sirius',con:'大犬座',mag:'−1.5 等',ly:'約 8.6 光年',ra:101.29,dec:-16.72,color:'#cfe3ff'},
+     {n:'南河三',m:0.34,en:'Procyon',con:'小犬座',mag:'0.3 等',ly:'約 11.5 光年',ra:114.83,dec:5.22,color:'#fff4d6'}],
    brightest:1,
    story:['我是雅典娜的貓頭鷹。冬天的夜晚，天空最熱鬧，因為獵人奧利安帶著他的兩隻獵犬來了。',
      '獵人奧利安就是獵戶座。他的腰帶上有三顆排成一列的星，很容易找。',
@@ -21,12 +21,12 @@ const LEVELS=[
    takeaway:'冬季大三角由三個星座的亮星組成：獵戶座的參宿四、大犬座的天狼星、小犬座的南河三。',
    asks:[{q:'要找冬季大三角，可以先找哪個星座當路標？它有三顆星排成一列，像一條腰帶。',a:'獵戶座',w:['北斗七星','天蠍座'],why:'獵戶座的腰帶很好認，參宿四就在它的左上方。'}],
    fact:'天狼星是整片夜空裡最亮的一顆恆星，而且離我們只有約 8.6 光年，是離我們最近的亮星之一。'},
-  {key:'spring',name:'春季大三角',season:'春季',need:6,after:'巨蟹座、獅子座、處女座',shape:'三角形',tone:'#aad29b',
+  {key:'spring',atmos:['#0f2316','#3d6a34','#e9f5a0',70,80],name:'春季大三角',season:'春季',need:6,after:'巨蟹座、獅子座、處女座',shape:'三角形',tone:'#aad29b',
    tip:'春天先找到北斗七星，順著斗柄的弧線往下滑，會遇到橘色的大角星，再往下就是角宿一。它們和獅子尾巴的五帝座一，連成春季大三角。',
    stars:[
-     {n:'大角星',en:'Arcturus',con:'牧夫座',mag:'約 0 等',ly:'約 37 光年',ra:213.92,dec:19.18,color:'#ffc98f'},
-     {n:'角宿一',en:'Spica',con:'處女座',mag:'約 1.0 等',ly:'約 250 光年',ra:201.3,dec:-11.16,color:'#cfe0ff'},
-     {n:'五帝座一',en:'Denebola',con:'獅子座',mag:'約 2.1 等',ly:'約 36 光年',ra:177.26,dec:14.57,color:'#f4f6ff'}],
+     {n:'大角星',m:-0.05,en:'Arcturus',con:'牧夫座',mag:'約 0 等',ly:'約 37 光年',ra:213.92,dec:19.18,color:'#ffc98f'},
+     {n:'角宿一',m:0.97,en:'Spica',con:'處女座',mag:'約 1.0 等',ly:'約 250 光年',ra:201.3,dec:-11.16,color:'#cfe0ff'},
+     {n:'五帝座一',m:2.14,en:'Denebola',con:'獅子座',mag:'約 2.1 等',ly:'約 36 光年',ra:177.26,dec:14.57,color:'#f4f6ff'}],
    brightest:0,
    story:['我是雅典娜的貓頭鷹。春天的夜晚，請先找北斗七星，它像一支大勺子。',
      '沿著勺柄的弧線往下，會遇到橘色的大角星。它屬於牧夫座，傳說牧夫是趕著大熊的牧人。',
@@ -36,12 +36,12 @@ const LEVELS=[
    takeaway:'春季大三角由三個星座的亮星組成：牧夫座的大角星、處女座的角宿一、獅子座的五帝座一。',
    asks:[{q:'要找春季大三角，要順著哪個星群的「斗柄」弧線往下滑？',a:'北斗七星',w:['獵戶座的腰帶','天琴座'],why:'順著北斗七星斗柄的弧線，會先遇到大角星，再遇到角宿一。'}],
    fact:'大角星是橘色的，在三顆星裡最亮，它也是整個北半球夜空裡最亮的幾顆星之一。'},
-  {key:'summer',name:'夏季大三角',season:'夏季',need:9,after:'天秤座、天蠍座、射手座',shape:'三角形',tone:'#ffd27a',
+  {key:'summer',atmos:['#241a08','#7a5418','#ffd88a',50,85],name:'夏季大三角',season:'夏季',need:9,after:'天秤座、天蠍座、射手座',shape:'三角形',tone:'#ffd27a',
    tip:'夏天抬頭，找最亮的織女星，旁邊是牛郎星和天津四。織女和牛郎的中間，有一條淡淡的光帶，那就是銀河。',
    stars:[
-     {n:'織女星',en:'Vega',con:'天琴座',mag:'約 0 等',ly:'約 25 光年',ra:279.23,dec:38.78,color:'#d8e6ff'},
-     {n:'牛郎星',en:'Altair',con:'天鷹座',mag:'約 0.8 等',ly:'約 17 光年',ra:297.7,dec:8.87,color:'#f1f5ff'},
-     {n:'天津四',en:'Deneb',con:'天鵝座',mag:'約 1.3 等',ly:'約 1400～2600 光年（各家估計不同）',ra:310.36,dec:45.28,color:'#f4f8ff'}],
+     {n:'織女星',m:0.03,en:'Vega',con:'天琴座',mag:'約 0 等',ly:'約 25 光年',ra:279.23,dec:38.78,color:'#d8e6ff'},
+     {n:'牛郎星',m:0.76,en:'Altair',con:'天鷹座',mag:'約 0.8 等',ly:'約 17 光年',ra:297.7,dec:8.87,color:'#f1f5ff'},
+     {n:'天津四',m:1.25,en:'Deneb',con:'天鵝座',mag:'約 1.3 等',ly:'約 1400～2600 光年（各家估計不同）',ra:310.36,dec:45.28,color:'#f4f8ff'}],
    brightest:0,
    story:['我是雅典娜的貓頭鷹。夏天的夜晚，抬頭先找最亮的織女星，它在天琴座。',
      '天琴座的琴，是音樂家奧菲斯的豎琴。傳說他一彈琴，連野獸都會安靜下來聽。',
@@ -51,13 +51,13 @@ const LEVELS=[
    takeaway:'夏季大三角由三個星座的亮星組成：天琴座的織女星、天鷹座的牛郎星、天鵝座的天津四。',
    asks:[{q:'夏季大三角裡，織女星和牛郎星的中間，有一條淡淡的光帶，那是什麼？',a:'銀河',w:['雲','飛機的尾跡'],why:'銀河是由非常多遙遠的星星組成的，我們看到的是銀河系的盤面。'}],
    fact:'天津四離我們非常遠，卻還是能用肉眼看到，表示它本身其實亮得驚人。'},
-  {key:'autumn',name:'秋季四邊形',season:'秋季',need:12,after:'摩羯座、水瓶座、雙魚座',shape:'四邊形',tone:'#e0a56f',
+  {key:'autumn',atmos:['#2a1208','#7a3a1c','#ffb070',24,78],name:'秋季四邊形',season:'秋季',need:12,after:'摩羯座、水瓶座、雙魚座',shape:'四邊形',tone:'#e0a56f',
    tip:'秋天頭頂附近有四顆星排成大大的方形，叫「飛馬座大四邊形」。找到它，就能順著找到仙女座和雙魚座。',
    stars:[
-     {n:'室宿一',en:'Markab',con:'飛馬座',mag:'約 2.5 等',ly:'約 133 光年',ra:346.19,dec:15.21,color:'#e6efff'},
-     {n:'室宿二',en:'Scheat',con:'飛馬座',mag:'約 2.4 等（亮度會變）',ly:'約 196 光年',ra:345.94,dec:28.08,color:'#ffbe8a'},
-     {n:'壁宿二',en:'Alpheratz',con:'仙女座',mag:'約 2.1 等',ly:'約 97 光年',ra:2.1,dec:29.09,color:'#dbe6ff'},
-     {n:'壁宿一',en:'Algenib',con:'飛馬座',mag:'約 2.8 等',ly:'約 390 光年',ra:3.31,dec:15.18,color:'#d5e2ff'}],
+     {n:'室宿一',m:2.5,en:'Markab',con:'飛馬座',mag:'約 2.5 等',ly:'約 133 光年',ra:346.19,dec:15.21,color:'#e6efff'},
+     {n:'室宿二',m:2.4,en:'Scheat',con:'飛馬座',mag:'約 2.4 等（亮度會變）',ly:'約 196 光年',ra:345.94,dec:28.08,color:'#ffbe8a'},
+     {n:'壁宿二',m:2.07,en:'Alpheratz',con:'仙女座',mag:'約 2.1 等',ly:'約 97 光年',ra:2.1,dec:29.09,color:'#dbe6ff'},
+     {n:'壁宿一',m:2.83,en:'Algenib',con:'飛馬座',mag:'約 2.8 等',ly:'約 390 光年',ra:3.31,dec:15.18,color:'#d5e2ff'}],
    brightest:2,
    story:['我是雅典娜的貓頭鷹。秋天的夜晚，頭頂附近有一個大方塊，那是飛馬座的身體。',
      '傳說飛馬是從怪物美杜莎的血中誕生的神馬，背上有一對大翅膀。',
@@ -94,42 +94,26 @@ function layout(L){
 }
 function rel(a,b){let d=a-b;while(d>180)d-=360;while(d<-180)d+=360;return d;}
 
-// names：顯示星名與星座；hidden：只顯示數字（連星星用）；lit：哪幾顆已點亮；linesUpTo：畫幾條線
-function diagram(L,{names,hidden,linesUpTo,delay=false}){
-  const {pos,bg}=layout(L),n=L.stars.length;
-  let svg='<svg class="season-chart" style="--tone:'+L.tone+'" viewBox="0 0 400 300" role="img" aria-label="'+L.name+'的星圖">';
-  svg+='<defs><radialGradient id="sk'+L.key+'" cx=".5" cy=".5" r=".75"><stop offset="0" stop-color="#14224a"/><stop offset="1" stop-color="#070d20"/></radialGradient>'+
-    '<filter id="gl'+L.key+'" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3.2"/></filter></defs>';
-  svg+='<rect width="400" height="300" rx="14" fill="url(#sk'+L.key+')"/>';
-  // 同心圈與十字，像古代星盤
-  svg+='<g class="season-grid" fill="none" stroke="'+L.tone+'" opacity=".16"><circle cx="200" cy="150" r="70"/><circle cx="200" cy="150" r="125"/><path d="M200 12V288M12 150H388"/></g>';
-  svg+='<text class="dir" x="200" y="26" text-anchor="middle">北</text><text class="dir" x="18" y="154" text-anchor="middle">東</text><text class="dir" x="382" y="154" text-anchor="middle">西</text><text class="dir" x="200" y="288" text-anchor="middle">南</text>';
-  svg+='<path class="corner" d="M8 26V8H26M374 8H392V26M392 274V292H374M26 292H8V274" fill="none"/>';
-  svg+=bg.map(s=>'<circle cx="'+s.x.toFixed(1)+'" cy="'+s.y.toFixed(1)+'" r="'+Math.max(.5,(5.6-s.m)*.45).toFixed(2)+'" fill="#cfd9f2" opacity="'+(s.m<3.5?.85:.5)+'"/>').join('');
-  if(linesUpTo>=n){
-    svg+='<polygon class="season-fill" points="'+pos.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')+'" fill="'+L.tone+'"/>';
-    if(names){const cx=pos.reduce((s,p)=>s+p[0],0)/n,cy=pos.reduce((s,p)=>s+p[1],0)/n;svg+='<text class="season-mark" x="'+cx.toFixed(1)+'" y="'+cy.toFixed(1)+'" text-anchor="middle">'+L.name.slice(0,2)+'</text>';}
-  }
-  for(let i=0;i<linesUpTo;i++){
-    const a=pos[i],b=pos[(i+1)%n];
-    svg+='<line class="season-line glow" filter="url(#gl'+L.key+')" style="animation-delay:'+(delay?(.5+i*.55).toFixed(2):0)+'s" x1="'+a[0].toFixed(1)+'" y1="'+a[1].toFixed(1)+'" x2="'+b[0].toFixed(1)+'" y2="'+b[1].toFixed(1)+'"/>';
-    svg+='<line class="season-line" style="animation-delay:'+(delay?(.5+i*.55).toFixed(2):0)+'s" x1="'+a[0].toFixed(1)+'" y1="'+a[1].toFixed(1)+'" x2="'+b[0].toFixed(1)+'" y2="'+b[1].toFixed(1)+'"/>';
-  }
-  L.stars.forEach((t,i)=>{
-    const [x,y]=pos[i],lit=!hidden||i<tapped,above=y>190;
-    svg+='<g class="season-star'+(hidden&&i===tapped?' next':'')+(lit?' lit':'')+'"'+(hidden?' data-star="'+i+'" tabindex="0" role="button" aria-label="第 '+(i+1)+' 顆星"':'')+'>';
-    svg+='<circle class="hit" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="26" fill="transparent"/>';
-    svg+='<circle class="halo" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="15" fill="'+t.color+'" opacity=".22"/>';
-    svg+='<path class="spike" d="M'+(x-19).toFixed(1)+' '+y.toFixed(1)+'H'+(x+19).toFixed(1)+'M'+x.toFixed(1)+' '+(y-19).toFixed(1)+'V'+(y+19).toFixed(1)+'" stroke="'+t.color+'"/>';
-    svg+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="6.2" fill="'+t.color+'"/><circle cx="'+(x-1.8).toFixed(1)+'" cy="'+(y-1.8).toFixed(1)+'" r="2" fill="#fff" opacity=".85"/>';
-    if(hidden)svg+='<text class="num" x="'+(x+11).toFixed(1)+'" y="'+(y-9).toFixed(1)+'">'+(i+1)+'</text>';
-    if(names){
-      const y1=above?y-26:y+22,y2=above?y-12:y+36;
-      svg+='<text class="nm" x="'+x.toFixed(1)+'" y="'+y1.toFixed(1)+'" text-anchor="middle">'+t.n+'</text><text class="cn" x="'+x.toFixed(1)+'" y="'+y2.toFixed(1)+'" text-anchor="middle">'+t.con+'</text>';
-    }
-    svg+='</g>';
-  });
-  return svg+'</svg>';
+// 和十二宮同一套星圖板：用 u.points（百分比座標）、u.edges 讓 starGlyph、chartLines、reliefReveal 都能直接使用
+const uCache={};
+function uOf(L){
+  if(uCache[L.key])return uCache[L.key];
+  const {pos}=layout(L),n=L.stars.length;
+  return uCache[L.key]={i:-1,name:L.name,color:L.tone,relief:'雅典娜的貓頭鷹金幣',watch:L.tip.split('。')[0]+'。',star:L.stars[L.brightest].n,bright:L.brightest,
+    points:pos.map(p=>[+(p[0]/4).toFixed(1),+(p[1]/3).toFixed(1)]),
+    edges:L.stars.map((_,i)=>[i,(i+1)%n]),mags:L.stars.map(t=>t.m)};
+}
+// names：星名與星座；hidden：只顯示編號（連星星）；linesUpTo：畫幾條線
+function diagram(L,{names,hidden,linesUpTo}){
+  const U=uOf(L),n=L.stars.length;
+  const lines=U.edges.slice(0,linesUpTo).map(([a,b])=>{const [x1,y1]=U.points[a],[x2,y2]=U.points[b];return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="#dfb87a" stroke-width="2" vector-effect="non-scaling-stroke"/>';}).join('');
+  const dots=U.points.map(([x,y],i)=>{
+    const lit=!hidden||i<tapped;
+    if(hidden)return '<button type="button" class="point '+(i<tapped?'done':'')+(i===tapped?' season-next':'')+'" style="left:'+x+'%;top:'+y+'%;z-index:'+(n-i)+'" data-star="'+i+'" aria-label="第 '+(i+1)+' 顆星"><span aria-hidden="true">'+starGlyph(U,i)+'</span><small aria-hidden="true">'+(i+1)+'</small></button>';
+    return '<span class="point" aria-hidden="true" style="left:'+x+'%;top:'+y+'%">'+starGlyph(U,i)+'</span>';
+  }).join('');
+  const tags=names?U.points.map(([x,y],i)=>'<span class="season-tag'+(y>62?' up':'')+'" style="left:'+x+'%;top:'+y+'%"><b>'+L.stars[i].n+'</b><i>'+L.stars[i].con+'</i></span>').join(''):'';
+  return '<div class="night-board'+(hidden?' connect':'')+' season-board" role="img" aria-label="'+L.name+'的星圖">'+spaceDots()+'<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+lines+'</svg>'+dots+tags+'</div>';
 }
 
 function stepper(){
@@ -155,7 +139,7 @@ function listView(){
   const done=stateSeasons();
   const cards=LEVELS.map((L,i)=>{
     const ok=unlocked(i),left=Math.max(0,L.need-state.completed);
-    return '<article class="panel season-card'+(ok?'':' locked')+(done[i]?' done':'')+'" style="--tone:'+L.tone+'">'+emblem(L)+'<p class="eyebrow">'+L.season+'星象</p><h2>'+L.name+'</h2>'+
+    return '<article class="panel season-card'+(ok?'':' locked')+(done[i]?' done':'')+'" style="--tone:'+L.tone+'">'+puzzleChart(uOf(L),L.name+'的星圖')+'<p class="eyebrow">'+L.season+'星象</p><h2>'+L.name+'</h2>'+
       '<p class="season-cons">'+L.stars.map(t=>t.n+'（'+t.con+'）').join('、')+'</p>'+
       (ok?'<div class="actions"><button type="button" class="btn '+(done[i]?'':'gold')+'" data-season-start="'+i+'">'+(done[i]?'再玩一次':'前往關卡')+'</button></div>':'<p class="season-lock">通過'+L.after+'後解鎖（還差 '+left+' 座宮殿）</p>')+
       (done[i]?'<p class="season-badge">✦ 已拿到「'+L.name+'」星光</p>':'')+'</article>';
@@ -211,7 +195,7 @@ function levelView(){
     body=challengeView(L);
   }else{
     body='<section class="panel reward moon-reward season-reward" style="--palace-tone:'+L.tone+'"><p class="eyebrow" style="justify-content:center">這一關完成</p><h2 tabindex="-1">'+L.name+'的星圖揭曉</h2>'+
-      diagram(L,{names:true,hidden:false,linesUpTo:L.stars.length,delay:true})+
+      reliefReveal(uOf(L)).replace(/<div class="portrait"[^>]*><\/div>/,'<img class="owl-img" src="owl-coin.svg" alt="">')+
       table(L)+
       '<p class="sub">'+L.takeaway+'</p><p class="reward-token">獲得「'+L.name+'」星光</p>'+
       '<div class="actions" style="justify-content:center">'+navButton('sky','到星空看看這個星群','gold')+button('seasonBack','回到季節星象','quiet')+'</div></section>';
@@ -340,4 +324,5 @@ document.addEventListener('keydown',e=>{
   else if((e.key==='Enter'||e.key===' ')&&step===1&&e.target.classList?.contains('vn-box')){e.preventDefault();advanceStory();}
 });
 window.seasonLevels=LEVELS;
+window.seasonAtmos=()=>page==='seasons'&&level!==null?LEVELS[level].atmos:null;
 })();

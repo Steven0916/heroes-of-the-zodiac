@@ -20,10 +20,10 @@
   sky.setAttribute('aria-hidden','true');
   document.body.prepend(sky);
   function paint(){
-    const on=page==='island'&&tones[current];
+    const on=page==='island'?tones[current]:(window.seasonAtmos?window.seasonAtmos():null);
     document.body.classList.toggle('has-atmos',!!on);
     if(!on)return;
-    const [top,low,glow,x,y]=tones[current];
+    const [top,low,glow,x,y]=on;
     sky.style.cssText='--a-top:'+top+';--a-low:'+low+';--a-glow:'+glow+';--a-x:'+x+'%;--a-y:'+y+'%';
   }
   document.addEventListener('zodiac:rendered',paint);
