@@ -114,12 +114,9 @@ function consFig(t,group){
   const f=p=>[ox+(p[0]-x0)*sc,oy+(p[1]-y0)*sc];
   const fx=p=>f(p).map(v=>v.toFixed(1));
   const lines=segs.map(l=>'<polyline points="'+l.map(p=>fx(p).join(',')).join(' ')+'" fill="none" stroke="#dfb87a" stroke-width="1.8" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>').join('');
-  // 真實星表裡的星：越亮越大；圖面範圍內的暗星也畫出來
-  const dots=skyData.stars.filter(st=>st[2]<4.4).map(st=>{
-    const q=f(P(st[0],st[1]));if(q[0]<-2||q[0]>102||q[1]<-2||q[1]>102)return '';
-    const r=Math.max(.5,Math.min(3.1,2.7-st[2]*.45));
-    return '<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="'+r.toFixed(2)+'" fill="#fff4d6" opacity="'+(st[2]<3.6?.95:.6)+'"/>';
-  }).join('');
+  // 只畫連線上的星：越亮越大
+  const seen=new Set();
+  const dots=segs.flat().map((p,i)=>{const q=fx(p);const k=q.join();if(seen.has(k))return '';seen.add(k);return '<circle cx="'+q[0]+'" cy="'+q[1]+'" r="2.1" fill="#fff4d6"/>';}).join('');
   const marks=group.map(g=>{const h=fx(P(g.ra,g.dec));return '<circle cx="'+h[0]+'" cy="'+h[1]+'" r="7.5" fill="'+g.color+'" opacity=".3"/><circle cx="'+h[0]+'" cy="'+h[1]+'" r="3.4" fill="'+g.color+'" stroke="#fff" stroke-width="1" vector-effect="non-scaling-stroke"/>';}).join('');
   return '<figure class="cons-fig"><div class="night-board compact">'+spaceDots()+'<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'+dots+lines+marks+'</svg></div><figcaption><b>'+t.con+'</b><span>亮星：'+group.map(g=>g.n).join('、')+'</span></figcaption></figure>';
 }
@@ -231,7 +228,7 @@ function levelView(){
     body=challengeView(L);
   }else{
     body='<section class="panel reward moon-reward season-reward" style="--palace-tone:'+L.tone+'"><p class="eyebrow" style="justify-content:center">這一關完成</p><h2 tabindex="-1">'+L.name+'的星圖揭曉</h2>'+
-      diagram(L,{names:true,hidden:false,linesUpTo:L.stars.length})+'<h3 class="cons-title">它們分別屬於這些星座</h3><p class="cons-note">星點大小代表亮度，金線是星座連線，發光的是這一關的亮星。</p>'+consSet(L)+
+      diagram(L,{names:true,hidden:false,linesUpTo:L.stars.length})+'<h3 class="cons-title">它們分別屬於這些星座</h3><p class="cons-note">金線是星座的連法，發光的是這一關的亮星。</p>'+consSet(L)+
       table(L)+
       '<p class="sub">'+L.takeaway+'</p><p class="reward-token">獲得「'+L.name+'」星光</p>'+
       '<div class="actions" style="justify-content:center">'+navButton('sky','到星空看看這個星群','gold')+button('seasonBack','回到季節星象','quiet')+'</div></section>';
