@@ -232,3 +232,14 @@ h1,h2,h3,h4,.eyebrow,.vn-name,.nametag,.steps li,.system-summary b,.learn-facts 
 .season-card .night-board{max-width:260px;margin:0 auto 8px}
 .season-card.locked .night-board{filter:grayscale(1) brightness(.6)}
 @media(prefers-reduced-motion:reduce){.point.season-next .glyph{animation:none}}
+/* 過關後：每顆亮星所屬的星座連線圖 */
+.cons-title{text-align:center;margin:16px 0 8px;font-size:1rem;color:#e2c485}
+.cons-set{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.cons-fig{margin:0;flex:1 1 150px;max-width:230px;animation:cons-in .9s ease-out both}
+.cons-fig:nth-child(2){animation-delay:.35s}.cons-fig:nth-child(3){animation-delay:.7s}
+.cons-fig .night-board{max-width:none;aspect-ratio:1;height:auto;margin:0}
+.cons-fig figcaption{display:grid;text-align:center;margin-top:4px}
+.cons-fig figcaption b{font-family:var(--serif);color:#fff}
+.cons-fig figcaption span{font-size:.8rem;color:#ffe29a}
+@keyframes cons-in{from{opacity:0;translate:0 10px}to{opacity:1;translate:0 0}}
+@media(prefers-reduced-motion:reduce){.cons-fig{animation:none}}
