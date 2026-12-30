@@ -4,7 +4,7 @@ const live=document.querySelector('#live');
 const countNode=document.querySelector('#counter');
 const SAVE='heroes-of-the-zodiac-v1';
 const freshDraft=()=>({stage:0,line:0,puzzle:0,work:freshWork()});
-const freshSave=()=>({name:'',avatar:0,ready:false,completed:0,visited:0,restored:0,ratings:islands.map(()=>[0,0,0]),stats:islands.map(()=>({right:0,total:0})),font:0,audio:false,draft:freshDraft()});
+const freshSave=()=>({seasons:[false,false,false,false],name:'',avatar:0,ready:false,completed:0,visited:0,restored:0,ratings:islands.map(()=>[0,0,0]),stats:islands.map(()=>({right:0,total:0})),font:0,audio:false,draft:freshDraft()});
 let state=freshSave(),storage=true;
 const clampInt=(value,max)=>Number.isInteger(value)?Math.max(0,Math.min(max,value)):0;
 try {
@@ -17,6 +17,7 @@ try {
   state.visited=state.ready?Math.max(state.completed,clampInt(saved.visited,Math.min(12,state.completed+1))):0;
   if(state.ready&&state.completed<12&&clampInt(saved.draft?.stage,4)>0)state.visited=state.completed+1;
   state.font=clampInt(saved.font,2);
+  if(Array.isArray(saved.seasons))state.seasons=state.seasons.map((_,i)=>saved.seasons[i]===true&&state.ready);
   state.audio=saved.audio===true;
   if(Array.isArray(saved.stats))state.stats=state.stats.map((entry,i)=>{
     const old=saved.stats[i];
@@ -286,7 +287,7 @@ function render(focus=false){
     if(b.dataset.nav===section)b.setAttribute('aria-current','page');
     else b.removeAttribute('aria-current');
   });
-  main.innerHTML=({home:homeView,intro:introView,sanctuary:sanctuaryView,transit:()=>sanctuaryView(true),island:islandView,journal,guide,summit,compass:compassView,notes:()=>islandNotes(islands[notedIsland]),report:reportView,sky:()=>'<section class="wrap scene" id="skyRoot">'+heading('真實的夜空','星空','抬頭找星座，和全班一起點亮星空。')+pageBack()+'</section>',teacher:()=>'<section class="wrap scene" id="teacherRoot">'+heading('老師專區','老師後台','建立班級、查看學習紀錄。')+pageBack()+'</section>'})[page]();
+  main.innerHTML=({seasons:()=>'<section class="wrap scene" id="seasonRoot"></section>',home:homeView,intro:introView,sanctuary:sanctuaryView,transit:()=>sanctuaryView(true),island:islandView,journal,guide,summit,compass:compassView,notes:()=>islandNotes(islands[notedIsland]),report:reportView,sky:()=>'<section class="wrap scene" id="skyRoot">'+heading('真實的夜空','星空','抬頭找星座，和全班一起點亮星空。')+pageBack()+'</section>',teacher:()=>'<section class="wrap scene" id="teacherRoot">'+heading('老師專區','老師後台','建立班級、查看學習紀錄。')+pageBack()+'</section>'})[page]();
   document.dispatchEvent(new Event('zodiac:rendered'));
   voyageAudio.setScene(page==='island'&&chapter.stage===0?'gate':page);
   if(focus){
@@ -409,7 +410,7 @@ function placeStar(i){
   if(complete)announce('夜空已經復原。星空旅人證書已解鎖。');
   else main.querySelector('[data-finale]:enabled')?.focus({preventScroll:true});
 }
-const sidePages=new Set(['sky','compass','journal','report','notes','guide','teacher']);
+const sidePages=new Set(['sky','compass','journal','report','notes','guide','teacher','seasons']);
 function navigate(dest){
   if(dest==='notes'||!['home','sanctuary',...sidePages].includes(dest))return;
   if(sidePages.has(dest)&&['intro','island','summit'].includes(page))suspendedPage=page;
