@@ -179,3 +179,19 @@ h1,h2,h3,h4,.eyebrow,.vn-name,.nametag,.steps li,.system-summary b,.learn-facts 
 .season-banner span{color:#e8dcc0;font-size:.92rem}
 @media(max-width:520px){.season-banner{flex-direction:column;align-items:stretch}}
 @media(prefers-reduced-motion:reduce){.season-line,.season-star.next .halo{animation:none!important}}
+/* 季節星象：星座標示、對照表、貓頭鷹圖 */
+.season-star .cn{fill:#ffe29a;font-size:12px;font-weight:600;paint-order:stroke;stroke:#0a1228;stroke-width:4px;font-family:var(--serif)}
+.season-cons{margin:6px 0 10px;color:#e8dcc0;line-height:1.7;font-size:.95rem}
+.season-table{width:100%;margin:12px 0;border-collapse:collapse;font-size:.92rem;color:#f3e6cc}
+.season-table caption{caption-side:top;text-align:left;color:#ffe29a;font-weight:700;font-family:var(--serif);margin-bottom:6px}
+.season-table th,.season-table td{padding:7px 8px;border-bottom:1px solid #b08d5744;text-align:left;vertical-align:top;line-height:1.5}
+.season-table thead th{color:#cdbf9f;font-weight:600;font-size:.84rem}
+.season-table tbody th{font-family:var(--serif);white-space:nowrap}
+.season-table small{display:block;color:#cdbf9f;font-weight:400;font-size:.78rem}
+.season-table td b{color:#ffe29a}
+@media(max-width:520px){.season-table thead{display:none}.season-table tr{display:block;padding:6px 0;border-bottom:1px solid #b08d5744}.season-table th,.season-table td{display:block;border:0;padding:1px 4px}}
+.artbox.owl-art{display:grid;place-items:center}
+.artbox.owl-art img,.season-tablet img{width:90%;height:90%;object-fit:contain;border-radius:50%;filter:drop-shadow(0 3px 5px #0006)}
+.season-tablet{display:grid;place-items:center}
+.reward-token{margin:8px 0;color:#ffe29a;font-weight:700;font-family:var(--serif)}
+#seasonRoot .vn{width:100%;max-width:1000px;margin-inline:auto}
