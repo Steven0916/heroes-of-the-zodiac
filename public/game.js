@@ -93,7 +93,7 @@ function avatar(n){
 function introView(){
   const [title,copy]=voyage.intro[introStep];
   const end=introStep===3;
-  return '<section class="wrap scene"><div class="panel scene-card intro-grid"><figure class="temple-frame intro-art '+(['','stars-back','mountain-art','mountain-art'][introStep])+'">'+(introStep===1?owl():introStep===3?brassCompass():'')+'<figcaption>'+['星空地圖碎裂','雅典娜的委託','奧林帕斯十二宮','領取星象羅盤'][introStep]+'</figcaption></figure><div class="intro-body"><p class="eyebrow">序章 · '+(introStep+1)+' / 4</p><h1 tabindex="-1">'+title+'</h1><p>'+copy+'</p>'+
+  return '<section class="wrap scene"><div class="panel scene-card intro-grid"><figure class="temple-frame intro-art '+(introStep<3?'anim-scene':'mountain-art')+'">'+(introStep<3?introScene(introStep):brassCompass())+'<figcaption>'+['星空地圖碎裂','雅典娜的委託','奧林帕斯十二宮','領取星象羅盤'][introStep]+'</figcaption></figure><div class="intro-body"><p class="eyebrow">序章 · '+(introStep+1)+' / 4</p><h1 tabindex="-1">'+title+'</h1><p>'+copy+'</p>'+
     (end?'<div><label for="travelerName">旅人名字</label><input id="travelerName" maxlength="22" autocomplete="off" placeholder="星空旅人" value="'+escapeHtml(state.name)+'"></div><div><h3>選擇旅人外觀</h3><div class="avatars" aria-label="三種旅人外觀">'+voyage.avatars.map((a,i)=>'<button class="avatar" type="button" data-avatar="'+i+'" aria-pressed="'+(state.avatar===i)+'">'+avatar(i)+a.name+'</button>').join('')+'</div></div><p class="kit">已備妥：星象羅盤</p>':'')+
     '<div class="actions">'+(end?button('launch','領取羅盤並登山','gold'):button('forward','下一幕','gold')+button('skip','跳至旅人設定','quiet'))+(introStep?button('backIntro','上一幕','quiet'):'')+read(copy)+'</div></div></div></section>';
 }
